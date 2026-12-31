@@ -80,3 +80,10 @@ h3{font-size:17px;font-weight:700;margin:22px 0 8px}
   #tools{right:10px;top:10px}#tools button{width:44px;height:44px}#credit{left:10px;right:70px;top:10px;bottom:auto;text-align:left;font-size:13px}
   #hleft{position:absolute;right:18px;top:18px}#hud>div:first-child{padding-right:96px}#hnext{display:block}#toast{bottom:auto;top:84px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* opening */
+.intro #sheet,.intro #tools{display:none}
+#intro{position:fixed;left:clamp(20px,5vw,64px);right:20px;bottom:clamp(56px,9vh,92px);color:#fff;text-shadow:0 2px 18px #10202a99,0 1px 2px #10202acc;pointer-events:none}
+#intro h1{font-size:clamp(50px,9vw,116px);line-height:.95;font-weight:750}#intro p{font-size:clamp(18px,2vw,23px);margin:10px 0 22px;max-width:32em}
+#intro div{display:flex;flex-wrap:wrap;gap:10px;pointer-events:auto;text-shadow:none}#intro .main{flex:none;height:50px;padding:0 20px;font-size:18px}#intro .lite{background:#fff;color:var(--ink)}#intro .lite:hover{background:var(--ice)}
+@media(max-width:760px){#intro{bottom:28px}#intro div{flex-direction:column;align-items:stretch}#credit{bottom:auto}}

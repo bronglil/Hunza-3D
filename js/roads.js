@@ -5,7 +5,7 @@ import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
 import {Line2} from 'three/addons/lines/Line2.js';
 import {LineGeometry} from 'three/addons/lines/LineGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
-import {toWorld} from './world.js?v=896f39ef0b';
+import {toWorld} from './world.js?v=769b2e8073';
 const KMH=[45,40,28,22,18,15,10],TYPE=['Highway','Main road','Link road','Link road','Village road','Village road','Track'];
 export const signs=[];let near=()=>'';export const setNear=f=>near=f;const unnamed=e=>{if(e.nn)return e.nn;const m=e.p[e.p.length>>1],p=near(m[0],m[1]);return e.nn=TYPE[e.cls]+(p?', '+p:'')};
 let E=[],names=[],adj=[],kkhLine,linkLine,routeLine,routeEdge;const mats=[];
@@ -23,6 +23,7 @@ export function load(data,scene){names=data.names;adj=Array.from({length:data.n}
 const heights=(p,lift)=>p.map(([x,z,y])=>[x,y+lift,z]);
 export const showAll=(on,far)=>{if(!kkhLine)return;const f=(a,b)=>on?Math.max(0,Math.min(1,(far-a)/(b-a))):0,k=f(6,22)*.9,l=f(14,40)*.6*(far>260?.5:1);kkhLine.visible=k>.02;kkhLine.material.opacity=k;linkLine.visible=l>.02;linkLine.material.opacity=l};
 
+export const nameOf=i=>E[i].name||'';
 export function nearest(x,z){let best={d:1e9};E.forEach((e,i)=>{if(e.flag===1)return;for(let k=0;k<e.p.length-1;k++){const [x0,z0]=e.p[k],[x1,z1]=e.p[k+1],dx=x1-x0,dz=z1-z0,t=Math.max(0,Math.min(1,((x-x0)*dx+(z-z0)*dz)/(dx*dx+dz*dz||1e-9))),d=Math.hypot(x-x0-dx*t,z-z0-dz*t);if(d<best.d)best={d,i,k,t,p:[x0+dx*t,z0+dz*t,e.p[k][2]+(e.p[k+1][2]-e.p[k][2])*t]}}});return best}
 const plen=p=>{let s=0;for(let k=1;k<p.length;k++)s+=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]);return s};
 export function route(A,B){const a=nearest(A[0],A[2]),b=nearest(B[0],B[2]),ea=E[a.i],eb=E[b.i],cost=e=>e.len/KMH[e.cls];

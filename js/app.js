@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {expect,get,json,unpack} from './data.js?v=896f39ef0b';
-import * as W from './world.js?v=896f39ef0b';
-import * as Roads from './roads.js?v=896f39ef0b';
-import {KIND,MENU,group,icon} from './kinds.js?v=896f39ef0b';
-import {look,near,setForts,WHOLE,HOME} from './look.js?v=896f39ef0b';
-import {STORY,START} from './stories.js?v=896f39ef0b';
-import {SKY} from './skyline.js?v=896f39ef0b';
+import {expect,get,json,unpack} from './data.js?v=769b2e8073';
+import * as W from './world.js?v=769b2e8073';
+import * as Roads from './roads.js?v=769b2e8073';
+import {KIND,MENU,group,icon} from './kinds.js?v=769b2e8073';
+import {look,near,setForts,WHOLE,HOME} from './look.js?v=769b2e8073';
+import {STORY,START} from './stories.js?v=769b2e8073';
+import {SKY} from './skyline.js?v=769b2e8073';
 const $=i=>document.getElementById(i),phone=()=>innerWidth<=760,small=matchMedia('(max-width:760px),(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('l0').setAttribute('d',SKY);$('l1').setAttribute('d',SKY);
 const put=(id,k,s)=>$(id).innerHTML=icon(k,s);put('findicon','search');put('go','route',24);put('back','back');put('zin','plus');put('zout','minus');put('tn','tag');put('tc','check',24);put('tr','road');put('hplay','pause',24);
@@ -45,7 +45,7 @@ let sel=null,cat='',view='home',past=[],roadsReady=false;const show=(...c)=>{bod
 const snap=s=>{if(phone()){$('sheet').dataset.s=s;size()}};
 const row=(p,right)=>el('li',{},el('button',{className:p===sel?'on':'',onclick:()=>open(p)},dot(p.k),el('span',{},el('b',{textContent:p.n}),el('span',{textContent:`${KIND[p.k].one}, ${area(p)}`})),el('small',{textContent:right??''})));
 const count={};for(const p of PL)count[group(p.k)]=(count[group(p.k)]||0)+1;
-function home(){view='home';cat='';sel=null;past=[];$('back').hidden=true;$('q').value='';hash('');Roads.clear(S);
+function home(){view='home';cat='';sel=null;past=[];document.title='Hunza Valley in 3D';$('back').hidden=true;$('q').value='';hash('');Roads.clear(S);
   show(el('h1',{textContent:'Hunza Valley'}),el('p',{className:'sub',textContent:`${PL.length} places, from Chalt to Khunjerab Pass`}),
     el('div',{className:'cats'},...MENU.slice(0,10).map(k=>catBtn(k))),
     el('button',{className:'main wide',onclick:startTour,html:icon('play',20)+'Fly through the valley'}),el('h3',{textContent:'Start here'}),el('div',{className:'pics'},...START.map(n=>{const p=byName(n);return el('button',{onclick:()=>open(p)},el('img',{src:`img/${slug(n)}.webp`,alt:'',loading:'lazy',width:320,height:200}),n)})),
@@ -62,16 +62,23 @@ $('q').oninput=find;$('q').onfocus=()=>{if(phone())snap('high')};$('q').onkeydow
 addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus()}if(e.key==='Escape'){if(tour)endTour();else if(driving)endDrive();else if(view!=='home')back()}});
 const hash=s=>history.replaceState(null,'',s?'#'+s:location.pathname+location.search);
 const PIC=new Set(START);
+function leave(){if(!document.body.classList.contains('intro'))return;document.body.classList.remove('intro');$('intro').hidden=true;stop();size();touch()}
 function open(p,o={}){if(!o.again){const v=view,k=cat,q=$('q').value,s=sel;later(v==='list'?()=>list(k,1):v==='find'?()=>{$('q').value=q;view='';find();past.pop();view='find'}:v==='place'&&s?()=>open(s,{again:1}):home)}
-  view='place';sel=p;hash(slug(p.n));if(!o.stay)to(look(p));Roads.clear(S);touch();
-  const nr=roadsReady&&Roads.nearest(p.p[0],p.p[2]),close=PL.filter(q=>q!==p&&['stay','eat','jamat','health','service','heritage','fort','view','school'].includes(q.k)).map(q=>[Math.hypot(q.p[0]-p.p[0],q.p[2]-p.p[2])*100,q]).filter(a=>a[0]<4000).sort((a,b)=>a[0]-b[0]),kinds={},nb=[];for(const a of close){const g=group(a[1].k);kinds[g]=(kinds[g]||0)+1;if(kinds[g]<=(g==='stay'||g==='eat'?2:1))nb.push(a);if(nb.length>6)break}
+  view='place';sel=p;hash(slug(p.n));document.title=p.n+', Hunza Valley in 3D';leave();if(!o.stay)to(look(p));Roads.clear(S);touch();
+  const nr=roadsReady&&Roads.nearest(p.p[0],p.p[2]),close=PL.filter(q=>q!==p&&['stay','eat','jamat','health','service','heritage','fort','view','lake','bridge','ground','bazaar'].includes(q.k)).map(q=>[Math.hypot(q.p[0]-p.p[0],q.p[2]-p.p[2])*100,q]).filter(a=>a[0]<4000).sort((a,b)=>a[0]-b[0]),kinds={},nb=[];for(const a of close){const g=group(a[1].k);kinds[g]=(kinds[g]||0)+1;if(kinds[g]<=(g==='stay'||g==='eat'?2:1))nb.push(a);if(nb.length>6)break}
   show(PIC.has(p.n)&&el('img',{src:`img/${slug(p.n)}.webp`,alt:'',className:'hero',style:'width:calc(100% + 36px);margin:0 -18px 14px;display:block;aspect-ratio:16/8;object-fit:cover'}),
-    p.u&&el('p',{className:'ur',lang:'ur',textContent:p.u}),el('h2',{textContent:p.n}),el('p',{className:'tag sub'},dot(p.k),`${KIND[p.k].one}, ${area(p)}`),
-    STORY[p.n]&&el('p',{className:'story',textContent:STORY[p.n]}),
+    p.u&&el('p',{className:'ur',lang:'ur',textContent:p.u}),el('h2',{textContent:p.n}),el('p',{className:'tag sub'},dot(p.k),`${p.n.startsWith('Swimming')?'Swimming pool':KIND[p.k].one}, ${area(p)}`),
+    el('p',{className:'story',textContent:STORY[p.n]||about(p,nr)}),
     el('div',{className:'acts'},el('button',{className:'main',onclick:()=>plan(null,p),html:icon('route',20)+'Directions'}),el('button',{className:'quiet',onclick:()=>{spin=!spin;touch()},title:'Look around',html:icon('spin',20)+'Look around'}),el('button',{className:'quiet',title:'Copy link',ariaLabel:'Copy link',onclick:async()=>{try{await navigator.clipboard.writeText(location.href);toast('Link copied')}catch{toast('Copy the address from your browser')}},html:icon('link',20)})),
     el('dl',{className:'facts'},el('dt',{textContent:'Height'}),el('dd',{textContent:p.e.toLocaleString('en')+' m'}),el('dt',{textContent:'Position'}),el('dd',{textContent:`${p.la.toFixed(4)}, ${p.lo.toFixed(4)}`}),nr&&el('dt',{textContent:'Nearest road'}),nr&&el('dd',{textContent:nr.d<.35?'At the road':dist(nr.d*100)+' away'}),p.c&&el('dt',{textContent:'Source'}),p.c&&el('dd',{textContent:SURE[p.c]})),
     p.x&&el('p',{className:'note',textContent:'The exact position is not on any map we can use. It is placed from descriptions, so it can be a few hundred metres off.'}),
-    nb.length&&el('h3',{textContent:'Close by'}),nb.length&&el('ul',{className:'rows'},...nb.map(a=>row(a[1],dist(a[0])))));snap('mid')}
+    ...[['stay','Where to sleep'],['eat','Where to eat'],['see','What to see'],['help','Health, fuel and money']].flatMap(([k,t])=>{const L=close.filter(a=>PART[k].includes(a[1].k)).slice(0,3);return L.length?[el('h3',{textContent:t}),el('ul',{className:'rows'},...L.map(a=>row(a[1],dist(a[0]))))]:[]}));snap('mid')}
+const PART={stay:['stay'],eat:['eat'],see:['fort','heritage','view','lake','bridge','jamat','ground','bazaar'],help:['health','service']};
+// a few plain facts for places without their own text
+function about(p,nr){const at=p.v&&!p.n.includes(p.v)?` in ${p.v}`:'',on=nr&&nr.d<.35&&Roads.nameOf(nr.i),far=nr&&nr.d>=.35?` The nearest road is ${dist(nr.d*100)} away.`:'',a=/^[aeiou]/i.test(KIND[p.k].one)?'An':'A';
+  if(p.k==='peak')return `A peak of ${p.e.toLocaleString('en')} m${p.g==='Nagar'?' on the Nagar side':''}.`;if(p.k==='glacier')return `A glacier at about ${p.e.toLocaleString('en')} m.${far}`;
+  if(p.k==='jamat'&&!/mosque/i.test(p.n))return `Prayer and meeting house of the Ismaili community${at}, with its own lawn.${on?` It stands on ${on}.`:far}`;
+  return `${a} ${KIND[p.k].one.toLowerCase()}${at}, ${p.e.toLocaleString('en')} m above the sea.${on?` It stands on ${on}.`:far}`}
 
 // ---------- directions
 let A=null,B=null,trip=null;
@@ -121,7 +128,7 @@ function checkPage(){if(view!=='check')later(home);view='check';sel=null;checkOn
     el('p',{className:'note',textContent:`Hotels, schools, shops and Jamatkhanas with a name keep their own look. ${num(q.outline)} of them stand on a mapped outline and ${num(q.pin)} on a map pin only. Each page says which.`}),
     el('p',{className:'note',textContent:'Heights, windows and wall colours of ordinary houses are estimates everywhere, because almost no house has its height on a map.'}));snap('mid')}
 $('tc').onclick=()=>checking?(checkOn(false),view==='check'&&back()):checkPage();
-const SURE={o:'Mapped outline',p:'Map pin, building shape estimated',l:'Confirmed by a local'};
+const SURE={s:'Shaped after photos and satellite pictures',o:'Mapped outline',p:'Map pin, building shape estimated',l:'Confirmed by a local'};
 // ---------- names on the picture: settlements as plain map names, everything else with its small sign
 let names=true,roads=true;$('tn').onclick=()=>{names=!names;$('tn').setAttribute('aria-pressed',names);touch()};$('tr').onclick=()=>{roads=!roads;$('tr').setAttribute('aria-pressed',roads);touch()};
 const BIG=new Set(['Rakaposhi','Ultar Sar','Distaghil Sar','Batura Sar','Khunjerab Pass','Attabad Lake','Shimshal','Passu','Misgar','Zoodkhun','Passu Cones','Batura Glacier','Hispar Glacier']),glyph={};for(const k in KIND){const im=new Image();im.onload=touch;im.src='data:image/svg+xml,'+encodeURIComponent(icon(k,36).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"').replace('currentColor','#fff').replace('"1.7"','"2"'));glyph[k]=im}
@@ -151,13 +158,17 @@ const follow=()=>{const t=oc.target;if(Math.abs(t.x-lx)+Math.abs(t.z-lz)<1e-5)re
 // ---------- picture loop
 oc.addEventListener('change',touch);let lastW=0,prev=performance.now();
 const step=now=>{const dt=Math.min(.1,(now-prev)/1000);prev=now;
-  if(fly){const u=Math.min(1,(now-fly.t0)/fly.ms),e=u<.5?4*u*u*u:1-(-2*u+2)**3/2;cam.position.lerpVectors(fly.a,fly.b,e);cam.position.y+=Math.sin(Math.PI*e)*fly.up;oc.target.lerpVectors(fly.c,fly.d,e);dirty=true;if(u===1){lx=oc.target.x;lz=oc.target.z;fly=null}}
-  if(tour)tourStep(dt);if(driving)driveStep(dt);else{oc.autoRotate=spin&&!fly;oc.autoRotateSpeed=1.6;oc.update(dt);if(!fly)follow();const g=ground(cam.position.x,cam.position.z)+.06;if(cam.position.y<g){cam.position.y=g;cam.lookAt(oc.target);dirty=true}}
+  if(fly){const u=Math.max(0,Math.min(1,(now-fly.t0)/fly.ms)),e=u<.5?4*u*u*u:1-(-2*u+2)**3/2;cam.position.lerpVectors(fly.a,fly.b,e);cam.position.y+=Math.sin(Math.PI*e)*fly.up;oc.target.lerpVectors(fly.c,fly.d,e);dirty=true;if(u===1){lx=oc.target.x;lz=oc.target.z;if(fly.intro)spin=true;fly=null}}
+  if(tour)tourStep(dt);if(driving)driveStep(dt);else{oc.autoRotate=spin&&!fly;oc.autoRotateSpeed=document.body.classList.contains('intro')?.5:1.6;oc.update(dt);if(!fly)follow();const g=ground(cam.position.x,cam.position.z)+.06;if(cam.position.y<g){cam.position.y=g;cam.lookAt(oc.target);dirty=true}}
   const up=cam.position.y-ground(cam.position.x,cam.position.z);if(!still&&!document.hidden&&now-lastW>(small?66:40)&&up<45){lastW=now;W.clock.value=now/1000%2000;dirty=true}
   if(dirty){dirty=false;const d=driving?1.9:cam.position.distanceTo(oc.target),r=Math.max(2.5,Math.min(560,d*1.5));sky.position.copy(cam.position);S.fog.density=.0011/Math.max(1,cam.position.y/60);sun.target.position.copy(oc.target);sun.position.copy(oc.target).addScaledVector(dir,900);const c=sun.shadow.camera;c.left=-r;c.right=r;c.top=r;c.bottom=-r;c.near=10;c.far=1800;c.updateProjectionMatrix();sun.shadow.normalBias=r*.0012;Roads.showAll(roads&&!driving,d);Roads.lineWidth(driving?0:d<6?.6:1);
     $('north').firstElementChild.style.transform=`rotate(${oc.getAzimuthalAngle()}rad)`;$('tilt').textContent=oc.getPolarAngle()>.3?'2D':'3D';$('tilt').setAttribute('aria-label',oc.getPolarAngle()>.3?'From above':'3D view');R.render(S,cam);labels()}requestAnimationFrame(step)};
 {const o=()=>{try{if(localStorage.hzmove)return;localStorage.hzmove=1}catch{}toast(phone()?'One finger moves the map, two fingers turn it':'Drag to move the map, right-drag to turn it')};$('view').addEventListener('pointerdown',()=>setTimeout(o,400),{once:true})}
 const start=decodeURIComponent(location.hash.slice(1));home();if(phone())$('sheet').dataset.s='mid';size();const s0=HOME();cam.position.set(...s0[0]);oc.target.set(...s0[1]);
+// opening: the camera glides down the valley to Baltit Fort, with three ways to go on
+const intro=!start;if(intro){document.body.classList.add('intro');$('intro').hidden=false;size();const b=byName('Baltit Fort').p,k=look(byName('Baltit Fort'));if(phone()){k[0]=k[0].map((v,i)=>k[1][i]+(v-k[1][i])*1.75);k[1]=[k[1][0],k[1][1]-.12,k[1][2]]}
+  const far=[near(36.2985,74.6560,900),[b[0],b[1]+1,b[2]]];if(still){cam.position.set(...k[0]);oc.target.set(...k[1])}else{cam.position.set(...far[0]);oc.target.set(...far[1]);const f={a:cam.position.clone(),b:new THREE.Vector3(...k[0]),c:oc.target.clone(),d:new THREE.Vector3(...k[1]),t0:performance.now()+900,ms:9500,up:0,intro:1};fly=f;$('i1').onfocus=null}}
+$('i1').onclick=()=>{leave();snap('mid')};$('i2').onclick=()=>{leave();startTour()};$('i3').onclick=()=>{if(!roadsReady){toast('The roads are still loading, one moment');return}leave();plan(byName('Aliabad'),byName('Karimabad'));setTimeout(startDrive,1200)};
 const first=bySlug[start];if(first)open(first);R.render(S,cam);document.fonts?.ready.then(touch);requestAnimationFrame(step);$('load').classList.add('off');setTimeout(()=>$('load').remove(),700);
 window.hz={near,look,byName,cam,oc,open,plan,startDrive,drive:v=>{driving.s=v*driving.L},set:a=>{stop();cam.position.set(...a[0]);oc.target.set(...a[1]);touch()}};
 

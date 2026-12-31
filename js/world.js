@@ -1,6 +1,6 @@
 // The 3D world: ground, houses, forts, bridges, water and trees, built from the packed data files.
 import * as THREE from 'three';
-import {VERSION} from './version.js?v=896f39ef0b';
+import {VERSION} from './version.js?v=769b2e8073';
 
 export let M,S,R;let small,touch,paint;
 const P={},land={},pic={},clock={value:0};
@@ -66,8 +66,8 @@ touch()}
 export function buildTrees(tb){
 // ---------- trees: a leafy core and crossed leaf cards, so that they stand well from the road and from above
 { const T=new Float32Array(tb),n=T.length/6;let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  const leaf=pop=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.scale(2,2);x.fillStyle='#4d4d4d';x.fillRect(0,0,64,256);const blob=(a,b,s,l)=>{x.fillStyle=`rgb(${l},${l},${l})`;x.beginPath();x.ellipse(a,b,s,s*(pop?1.9:.8),rnd()*3,0,7);x.fill()};
-    for(let k=0;k<9000;k++)blob(rnd()*64,rnd()*256,.6+rnd()*.8,60+rnd()*165);x.clearRect(64,0,192,256);x.fillStyle='#5a4a3a';x.fillRect(157,pop?205:150,6,60);
+  const leaf=pop=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.scale(2,2);x.fillStyle='#6a6a6a';x.fillRect(0,0,64,256);const blob=(a,b,s,l)=>{x.fillStyle=`rgb(${l},${l},${l})`;x.beginPath();x.ellipse(a,b,s,s*(pop?1.9:.8),rnd()*3,0,7);x.fill()};
+    for(let k=0;k<9000;k++)blob(rnd()*64,rnd()*256,.6+rnd()*.8,105+rnd()*145);x.clearRect(64,0,192,256);x.fillStyle='#5a4a3a';x.fillRect(157,pop?205:150,6,60);
     for(let k=0;k<(pop?9500:9000);k++){const t=rnd();let a,b;if(pop){const y=t*.93,wd=Math.pow(Math.sin(Math.PI*Math.min(1,y*.86+.12)),.6)*(.42+.5*(1-y))*34;b=236-y*232;a=160+(rnd()+rnd()-1)*wd}else{const an=rnd()*6.283,q=Math.sqrt(rnd())*(.84+.16*Math.sin(an*5+1));a=160+Math.cos(an)*q*88;b=96+Math.sin(an)*q*84}const lit=(1-b/256)*70+(a>160?16:0);blob(a,b,pop?.5+rnd()*.75:.9+rnd()*1.2,Math.min(250,55+rnd()*115+lit))}
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
   const make=(ls,wd,cards)=>{const v=[],N=[],u=[],ix=[],k=6;ls.forEach(([y,r],q)=>{for(let a=0;a<=k;a++){const t=a/k*6.283;v.push(Math.cos(t)*r,y,Math.sin(t)*r);N.push(Math.cos(t)*.8,.6,Math.sin(t)*.8);u.push(.01+.22*a/k,y)}});for(let q=0;q<ls.length-1;q++)for(let a=0;a<k;a++){const A=q*(k+1)+a,B=A+k+1;ix.push(A,B,A+1,A+1,B,B+1)}
