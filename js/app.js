@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {expect,get,json,unpack} from './data.js?v=d21ae88175';
-import * as W from './world.js?v=d21ae88175';
-import * as Roads from './roads.js?v=d21ae88175';
-import {KIND,MENU,group,icon} from './kinds.js?v=d21ae88175';
-import {look,near,setForts,WHOLE,HOME} from './look.js?v=d21ae88175';
-import {STORY,START} from './stories.js?v=d21ae88175';
-import {SKY} from './skyline.js?v=d21ae88175';
+import {expect,get,json,unpack} from './data.js?v=2fc8dfea53';
+import * as W from './world.js?v=2fc8dfea53';
+import * as Roads from './roads.js?v=2fc8dfea53';
+import {KIND,MENU,group,icon} from './kinds.js?v=2fc8dfea53';
+import {look,near,setForts,WHOLE,HOME} from './look.js?v=2fc8dfea53';
+import {STORY,START} from './stories.js?v=2fc8dfea53';
+import {SKY} from './skyline.js?v=2fc8dfea53';
 const $=i=>document.getElementById(i),phone=()=>innerWidth<=760,small=matchMedia('(max-width:760px),(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('l0').setAttribute('d',SKY);$('l1').setAttribute('d',SKY);
 const put=(id,k,s)=>$(id).innerHTML=icon(k,s);put('findicon','search');put('go','route',24);put('back','back');put('zin','plus');put('zout','minus');put('tn','tag');put('tr','road');put('hplay','pause',24);
@@ -26,7 +26,7 @@ W.init(M,S,R,small,touch);W.buildGround(await unpack(h0));const ground=W.ground;
 for(const[i,k]of[...'DCGH'].entries())await W.paintGround(k,pic[i]);
 
 // ---------- camera
-const cam=new THREE.PerspectiveCamera(48,1,.01,9000),oc=new OrbitControls(cam,$('view'));Object.assign(oc,{enableDamping:!still,dampingFactor:.09,zoomToCursor:true,minDistance:.25,maxDistance:2200,maxPolarAngle:1.62,zoomSpeed:1.3});oc.listenToKeyEvents($('view'));oc.keyPanSpeed=30;
+const cam=new THREE.PerspectiveCamera(48,1,.01,9000),oc=new OrbitControls(cam,$('view'));Object.assign(oc,{enableDamping:!still,dampingFactor:.09,zoomToCursor:true,minDistance:.25,maxDistance:2200,maxPolarAngle:1.62,zoomSpeed:1.3,screenSpacePanning:false,mouseButtons:{LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE},touches:{ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE}});oc.listenToKeyEvents($('view'));oc.keyPanSpeed=30;
 let w,h,driving=null;const nc=$('names'),cx=nc.getContext('2d'),dpr=Math.min(devicePixelRatio,2);
 const size=()=>{w=innerWidth;h=innerHeight;R.setSize(w,h,false);nc.width=w*dpr;nc.height=h*dpr;cam.aspect=w/h;if(driving)cam.setViewOffset(w,h,0,h*(phone()?.2:.17),w,h);else if(!phone())cam.setViewOffset(w,h,-Math.round(($('sheet').offsetWidth+16)/2),0,w,h);else $('sheet').dataset.s==='low'?cam.clearViewOffset():cam.setViewOffset(w,h,0,h*.2,w,h);cam.updateProjectionMatrix();Roads.resize(w,h);dirty=true};addEventListener('resize',size);
 let fly=null;const to=(a,ms=2600)=>{const p=new THREE.Vector3(...a[0]),t=new THREE.Vector3(...a[1]);spin=false;if(still){cam.position.copy(p);oc.target.copy(t);touch();return}const d=cam.position.distanceTo(p);fly={a:cam.position.clone(),b:p,c:oc.target.clone(),d:t,t0:performance.now(),ms:Math.min(ms,900+d*22),up:Math.min(160,d*.16)}};
@@ -109,26 +109,37 @@ const labels=()=>{cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,w,h);hits=[]
     if(x<4||x+W_>w-4||y<4||y+H_>h-22)continue;if(!driving&&x<sh.right&&x+W_>sh.left&&y+H_>sh.top&&y<sh.bottom)continue;if(!driving&&x+W_>w-68&&y<290)continue;if(B_.some(b=>x<b[0]+b[2]+5&&x+W_+5>b[0]&&y<b[1]+b[3]+3&&y+H_+3>b[1]))continue;if(!l.mine&&!seen(p.p[0],p.p[1]+Math.max(l.lift,.3),p.p[2]))continue;B_.push([x,y,W_,H_]);hits.push([x,y,W_,H_,p]);
     if(l.mine){cx.fillStyle='#f59a3c';cx.strokeStyle='#14262e';cx.lineWidth=2;cx.beginPath();cx.moveTo(l.x-7,y+H_-1);cx.lineTo(l.x,y+H_+11);cx.lineTo(l.x+7,y+H_-1);cx.fill();cx.beginPath();cx.roundRect(x,y,W_,H_,10);cx.fill();cx.fillStyle='#14262e';cx.beginPath();cx.roundRect(x+6,y+6,22,22,6);cx.fill();if(glyph[p.k].complete)cx.drawImage(glyph[p.k],x+9,y+9,16,16);cx.fillText(t,x+34,y+H_/2+2);continue}
     if(ic){cx.fillStyle='#fff';cx.beginPath();cx.roundRect(x-1,y+1,22,22,7);cx.fill();cx.fillStyle=l.K.c;cx.beginPath();cx.roundRect(x+.5,y+2.5,19,19,5.5);cx.fill();if(glyph[p.k].complete)cx.drawImage(glyph[p.k],x+3,y+5,14,14)}
-    cx.strokeStyle='#0f1f26d9';cx.lineWidth=4;cx.strokeText(t,x+ic+3,y+H_/2+1.5);cx.fillStyle='#fff';cx.fillText(t,x+ic+3,y+H_/2+1.5)}};
-let dn;const cv=$('view'),hit=e=>hits.find(b=>e.clientX>=b[0]&&e.clientX<=b[0]+b[2]&&e.clientY>=b[1]&&e.clientY<=b[1]+b[3]);cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);cv.addEventListener('pointerup',e=>{if(!driving&&dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<6){const b=hit(e);if(b)open(b[4])}});cv.addEventListener('pointermove',e=>{if(!e.buttons)cv.style.cursor=hit(e)&&!driving?'pointer':'grab'});
+    cx.strokeStyle='#0f1f26d9';cx.lineWidth=4;cx.strokeText(t,x+ic+3,y+H_/2+1.5);cx.fillStyle='#fff';cx.fillText(t,x+ic+3,y+H_/2+1.5)}roadNames(B_)};
+// road names lie along their road, like on a street map
+function roadNames(B_){if(!roads||!names)return;const c=cam.position,q=[];for(const s of Roads.signs){const d=Math.hypot(s.m[0]-c.x,s.m[1]-c.y,s.m[2]-c.z);if(d<[70,45,26,18,9,9,14][s.c]&&(c.y-s.m[1])/d>.2&&!driving)q.push([d,s])}q.sort((a,b)=>a[0]-b[0]);const done={};let n=0;
+  for(const [d,s] of q){if(n>(small?6:14))break;const f=p=>{v3.set(...p).project(cam);return v3.z>1?null:[(v3.x*.5+.5)*w,(-v3.y*.5+.5)*h]},m=f(s.m);if(!m||m[0]<30||m[0]>w-30||m[1]<20||m[1]>h-30)continue;const a=f(s.a),b=f(s.b);if(!a||!b)continue;
+    const D_=done[s.n]||(done[s.n]=[]);if(D_.some(o=>Math.hypot(o[0]-m[0],o[1]-m[1])<(s.c?300:420)))continue;let an=Math.atan2(b[1]-a[1],b[0]-a[0]);if(an>Math.PI/2)an-=Math.PI;if(an<-Math.PI/2)an+=Math.PI;const fs=s.c<1?15:14;cx.font=`600 ${fs}px Anek,Arial,sans-serif`;const tw=cx.measureText(s.n).width,W_=Math.abs(Math.cos(an))*tw+Math.abs(Math.sin(an))*16+6,H_=Math.abs(Math.sin(an))*tw+Math.abs(Math.cos(an))*16+6,x=m[0]-W_/2,y=m[1]-H_/2;
+    if(x<4||x+W_>w-4||y<4||y+H_>h-22)continue;const sh=$('sheet').getBoundingClientRect();if(!driving&&x<sh.right&&x+W_>sh.left&&y+H_>sh.top&&y<sh.bottom)continue;if(!driving&&x+W_>w-68&&y<290)continue;if(B_.some(o=>x<o[0]+o[2]+3&&x+W_+3>o[0]&&y<o[1]+o[3]+2&&y+H_+2>o[1]))continue;if(!seen(s.m[0],s.m[1]+.15,s.m[2]))continue;
+    B_.push([x,y,W_,H_]);D_.push(m);n++;cx.save();cx.translate(m[0],m[1]);cx.rotate(an);cx.textAlign='center';cx.strokeStyle=s.c<1?'#7a4408e6':'#2b3439e6';cx.lineWidth=4;cx.strokeText(s.n,0,1);cx.fillStyle=s.c<1?'#ffe2b8':'#fff';cx.fillText(s.n,0,1);cx.restore()}}
+let dn;const cv=$('view'),hit=e=>hits.find(b=>e.clientX>=b[0]&&e.clientX<=b[0]+b[2]&&e.clientY>=b[1]&&e.clientY<=b[1]+b[3]);cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);cv.addEventListener('pointerup',e=>{if(!driving&&dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<6){const b=hit(e);if(b)open(b[4])}});cv.addEventListener('pointermove',e=>{cv.style.cursor=e.buttons?'grabbing':hit(e)&&!driving?'pointer':'grab'});
 // phone panel: tap or drag the handle
 {const g=$('grip'),st=['low','mid','high'];let y0=null,moved;g.onpointerdown=e=>{y0=e.clientY;moved=0;g.setPointerCapture(e.pointerId)};g.onpointermove=e=>{if(y0!=null)moved=e.clientY-y0};g.onpointerup=()=>{const i=st.indexOf($('sheet').dataset.s||'mid');snap(st[Math.abs(moved)<12?(i===1?0:1):Math.max(0,Math.min(2,i+(moved<0?1:-1)))]);y0=null}}
 $('about').onclick=()=>{later(home);view='about';sel=null;show(el('h2',{textContent:'What is real here'}),...['Mountains, valleys and heights come from satellite measurements. Roads, rivers, glaciers, most houses and most places come from OpenStreetMap, made by volunteers.','Forts, pools, bridges and stairs were shaped by hand from photos. Hotels, schools and Jamatkhanas stand at their mapped position, but their look is a design, not a portrait.','Trees, shop fronts, house windows and ground colours are drawn. Most houses in Hyderabad are drawn too, because they are not mapped yet.','A few places have no exact position on any map. Their page says so.','Always check road conditions and opening times locally.'].map(t=>el('p',{className:'story',textContent:t})));snap('mid')};
 
+// dragging moves the map: the grabbed point stays over the ground and inside the mapped area
+let lx=0,lz=0;const BX=PL.reduce((b,p)=>[Math.min(b[0],p.p[0]),Math.max(b[1],p.p[0]),Math.min(b[2],p.p[2]),Math.max(b[3],p.p[2])],[1e9,-1e9,1e9,-1e9]);
+const follow=()=>{const t=oc.target;if(Math.abs(t.x-lx)+Math.abs(t.z-lz)<1e-5)return;const x=Math.max(BX[0]-30,Math.min(BX[1]+30,t.x)),z=Math.max(BX[2]-30,Math.min(BX[3]+30,t.z)),dy=(ground(x,z)-t.y)*(cam.position.distanceTo(t)>60?.06:.14);cam.position.x+=x-t.x;cam.position.z+=z-t.z;cam.position.y+=dy;t.set(x,t.y+dy,z);lx=x;lz=z;dirty=true};
 // ---------- picture loop
 oc.addEventListener('change',touch);let lastW=0,prev=performance.now();
 const step=now=>{const dt=Math.min(.1,(now-prev)/1000);prev=now;
-  if(fly){const u=Math.min(1,(now-fly.t0)/fly.ms),e=u<.5?4*u*u*u:1-(-2*u+2)**3/2;cam.position.lerpVectors(fly.a,fly.b,e);cam.position.y+=Math.sin(Math.PI*e)*fly.up;oc.target.lerpVectors(fly.c,fly.d,e);dirty=true;if(u===1)fly=null}
-  if(driving)driveStep(dt);else{oc.autoRotate=spin&&!fly;oc.autoRotateSpeed=1.6;oc.update(dt);const g=ground(cam.position.x,cam.position.z)+.06;if(cam.position.y<g){cam.position.y=g;cam.lookAt(oc.target);dirty=true}}
+  if(fly){const u=Math.min(1,(now-fly.t0)/fly.ms),e=u<.5?4*u*u*u:1-(-2*u+2)**3/2;cam.position.lerpVectors(fly.a,fly.b,e);cam.position.y+=Math.sin(Math.PI*e)*fly.up;oc.target.lerpVectors(fly.c,fly.d,e);dirty=true;if(u===1)lx=oc.target.x;lz=oc.target.z;fly=null}
+  if(driving)driveStep(dt);else{oc.autoRotate=spin&&!fly;oc.autoRotateSpeed=1.6;oc.update(dt);if(!fly)follow();const g=ground(cam.position.x,cam.position.z)+.06;if(cam.position.y<g){cam.position.y=g;cam.lookAt(oc.target);dirty=true}}
   const up=cam.position.y-ground(cam.position.x,cam.position.z);if(!still&&!document.hidden&&now-lastW>(small?66:40)&&up<45){lastW=now;W.clock.value=now/1000%2000;dirty=true}
   if(dirty){dirty=false;const d=driving?2.4:cam.position.distanceTo(oc.target),r=Math.max(2.5,Math.min(560,d*1.5));sky.position.copy(cam.position);S.fog.density=.0011/Math.max(1,cam.position.y/60);sun.target.position.copy(oc.target);sun.position.copy(oc.target).addScaledVector(dir,900);const c=sun.shadow.camera;c.left=-r;c.right=r;c.top=r;c.bottom=-r;c.near=10;c.far=1800;c.updateProjectionMatrix();sun.shadow.normalBias=r*.0012;Roads.showAll(roads&&!driving,d);Roads.lineWidth(driving?0:d<6?.6:1);
     $('north').firstElementChild.style.transform=`rotate(${oc.getAzimuthalAngle()}rad)`;$('tilt').textContent=oc.getPolarAngle()>.3?'2D':'3D';$('tilt').setAttribute('aria-label',oc.getPolarAngle()>.3?'From above':'3D view');R.render(S,cam);labels()}requestAnimationFrame(step)};
+{const o=()=>{try{if(localStorage.hzmove)return;localStorage.hzmove=1}catch{}toast(phone()?'One finger moves the map, two fingers turn it':'Drag to move the map, right-drag to turn it')};$('view').addEventListener('pointerdown',()=>setTimeout(o,400),{once:true})}
 const start=decodeURIComponent(location.hash.slice(1));home();if(phone())$('sheet').dataset.s='mid';size();const s0=HOME();cam.position.set(...s0[0]);oc.target.set(...s0[1]);
 const first=bySlug[start];if(first)open(first);R.render(S,cam);document.fonts?.ready.then(touch);requestAnimationFrame(step);$('load').classList.add('off');setTimeout(()=>$('load').remove(),700);
 window.hz={near,look,byName,cam,oc,open,plan,startDrive,drive:v=>{driving.s=v*driving.L},set:a=>{stop();cam.position.set(...a[0]);oc.target.set(...a[1]);touch()}};
 
 // ---------- everything else follows while you already look around
 const[ho,ob,tb,rj]=await Promise.all(['houses','objects','trees','roads'].map(n=>get(`data/${n}.json`)));
+{const T=PL.filter(p=>p.k==='town'||p.k==='village');Roads.setNear((x,z)=>{let b=[25];for(const p of T){const d=Math.hypot(p.p[0]-x,p.p[2]-z);if(d<b[0])b=[d,p.n]}return b[1]||''})}
 Roads.load(json(rj),S);roadsReady=true;touch();
 await W.buildHouses(await unpack(ho));await W.buildObjects(await unpack(ob));W.buildTrees(await unpack(tb));
 await Promise.all([...'VWMYLPABNK'].map(async k=>W.paintGround(k,await G(k))));
