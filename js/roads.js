@@ -5,7 +5,7 @@ import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
 import {Line2} from 'three/addons/lines/Line2.js';
 import {LineGeometry} from 'three/addons/lines/LineGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
-import {toWorld} from './world.js?v=b95a6e9dea';
+import {toWorld} from './world.js?v=92d89c2922';
 const KMH=[45,40,28,22,18,15,10],TYPE=['Highway','Main road','Link road','Link road','Village road','Village road','Track'];
 export const signs=[];let near=()=>'';export const setNear=f=>near=f;const unnamed=e=>{if(e.nn)return e.nn;const m=e.p[e.p.length>>1],p=near(m[0],m[1]);return e.nn=TYPE[e.cls]+(p?', '+p:'')};
 let E=[],names=[],adj=[],kkhLine,linkLine,routeLine,routeEdge;const mats=[];

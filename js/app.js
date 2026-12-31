@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {expect,get,json,unpack} from './data.js?v=b95a6e9dea';
-import * as W from './world.js?v=b95a6e9dea';
-import * as Roads from './roads.js?v=b95a6e9dea';
-import {KIND,MENU,group,icon} from './kinds.js?v=b95a6e9dea';
-import {look,near,setForts,WHOLE,HOME} from './look.js?v=b95a6e9dea';
-import {STORY,START} from './stories.js?v=b95a6e9dea';
-import {SKY} from './skyline.js?v=b95a6e9dea';
+import {expect,get,json,unpack} from './data.js?v=92d89c2922';
+import * as W from './world.js?v=92d89c2922';
+import * as Roads from './roads.js?v=92d89c2922';
+import {KIND,MENU,group,icon} from './kinds.js?v=92d89c2922';
+import {look,near,setForts,WHOLE,HOME} from './look.js?v=92d89c2922';
+import {STORY,START} from './stories.js?v=92d89c2922';
+import {SKY} from './skyline.js?v=92d89c2922';
 const $=i=>document.getElementById(i),phone=()=>innerWidth<=760,small=matchMedia('(max-width:760px),(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('l0').setAttribute('d',SKY);$('l1').setAttribute('d',SKY);
 const put=(id,k,s)=>$(id).innerHTML=icon(k,s);put('findicon','search');put('go','route',24);put('back','back');put('zin','plus');put('zout','minus');put('tn','tag');put('tc','check',24);put('tr','road');put('hplay','pause',24);
@@ -176,7 +176,7 @@ window.hz={near,look,byName,cam,oc,open,plan,startDrive,drive:v=>{driving.s=v*dr
 // ---------- everything else follows while you already look around
 const[ho,ob,tb,rj]=await Promise.all(['houses','objects','trees','roads'].map(n=>get(`data/${n}.json`)));
 {const T=PL.filter(p=>p.k==='town'||p.k==='village');Roads.setNear((x,z)=>{let b=[25];for(const p of T){const d=Math.hypot(p.p[0]-x,p.p[2]-z);if(d<b[0])b=[d,p.n]}return b[1]||''})}
-Roads.load(json(rj),S);roadsReady=true;touch();
+Roads.load(json(rj),S);roadsReady=true;if(view==='place'&&sel)open(sel,{again:1,stay:1});touch();
 await W.buildHouses(await unpack(ho));await W.buildObjects(await unpack(ob));W.buildTrees(await unpack(tb));
 await Promise.all([...'VWMYLPABNK'].map(async k=>W.paintGround(k,await G(k))));
 
