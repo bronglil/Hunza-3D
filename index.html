@@ -1,150 +1,42 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Hunza Valley in 3D</title>
-<meta name="claude:search" content="Interactive 3D map of the whole Hunza district in Pakistan. Search or click any of 402 places, such as Aliabad, Karimabad, Baltit Fort, Passu Cones or Khunjerab Pass, and the camera flies there. Shows real mountain shapes, house positions, roads, glaciers and lakes, with trees, forts and bazaars. Dark panel over a full-screen landscape.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,600;112,700&display=swap">
-<style>
-/* Granite panel, snow text, apricot accent: Hunza's own rock, snow and fruit */
-:root{--rock:#1d2326;--rock2:#2b3337;--snow:#f3f1ec;--dim:#b9bfbf;--apricot:#f2a154;color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;height:100dvh;overflow:hidden;background:#8fb0d0;color:var(--snow);font:16px/1.45 Archivo,"Helvetica Neue",Arial,sans-serif}
-button,input{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--apricot);outline-offset:2px}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#names{pointer-events:none}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-<canvas id="view" aria-label="3D view of Hunza"></canvas><canvas id="names" aria-hidden="true"></canvas>
-<style>
-#panel{position:fixed;left:16px;top:16px;bottom:16px;width:320px;background:var(--rock);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
-#panel h1{font-size:28px;line-height:1.05;font-weight:700;font-stretch:112%;margin:0;padding:18px 18px 4px}
-#panel p{margin:0;padding:0 18px 12px;color:var(--dim);font-size:14px}
-#q{margin:0 14px;height:46px;padding:0 14px;border:0;border-radius:9px;background:var(--rock2);font-size:16px}
-#q::placeholder{color:var(--dim)}
-#kinds{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;scrollbar-width:none;flex:none}
-#kinds button{flex:none;height:44px;padding:0 13px;border:0;border-radius:22px;background:var(--rock2);font-size:14px;cursor:pointer}
-#kinds [aria-pressed=true]{background:var(--apricot);color:#20160b;font-weight:600}
-#list{flex:1;overflow-y:auto;margin:0;padding:0 8px 8px;list-style:none}
-#list button{width:100%;min-height:46px;padding:6px 10px;border:0;border-radius:8px;background:none;text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center;cursor:pointer}
-#list button:hover,#list .on{background:var(--rock2)}
-#list small{color:var(--dim);font-size:13px;flex:none}
-#more{border:0;background:none;display:none}
-#none{display:none;padding:10px 18px!important}
-</style>
-<aside id="panel"><h1>Hunza Valley</h1><p id="sub">Pick a place and fly there</p>
-<input id="q" type="search" placeholder="Search a place" aria-label="Search a place" autocomplete="off">
-<div id="kinds" role="group" aria-label="Kind of place"></div><p id="none">No place with that name here.</p><ul id="list"></ul></aside>
-<style>
-#tools{position:fixed;right:16px;top:16px;display:flex;gap:8px}
-#tools button,#spots button,#fold{height:44px;padding:0 15px;border:0;border-radius:22px;background:var(--rock);cursor:pointer;font-size:14px;white-space:nowrap}
-#tools [aria-pressed=true]{background:var(--snow);color:#1d2326;font-weight:600}
-#spots{position:fixed;left:352px;right:16px;bottom:42px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
-#spots button{flex:none}#spots button:hover{background:var(--rock2)}
-#credit{position:fixed;right:16px;bottom:10px;left:352px;text-align:right;font-size:13px;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #0008}
-#credit a{color:inherit}
-#fold{display:none}
-#load{position:fixed;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:var(--rock);z-index:5}
-#load b{font-size:32px;line-height:1.05;font-stretch:112%}#load i{display:block;height:6px;width:260px;margin:auto;border-radius:3px;background:var(--rock2);overflow:hidden}#load i::before{content:"";display:block;height:100%;width:var(--w,0%);background:var(--apricot)}
-@media(max-width:760px){#panel{left:0;right:0;bottom:0;top:auto;width:auto;height:52dvh;border-radius:16px 16px 0 0}#panel h1{font-size:22px;padding-top:12px}#panel p{padding-bottom:8px}#panel.shut{height:62px}#panel.shut>:not(h1){display:none}#fold{display:block;position:fixed;right:10px;bottom:9px;background:var(--rock2);z-index:2}#spots{left:10px;right:10px;top:68px;bottom:auto}#tools{right:10px;top:12px}#credit{display:block;left:10px;right:10px;top:120px;bottom:auto;text-align:left;font-size:13px}}
-</style>
-<div id="tools"><button id="tn" aria-pressed="true">Names</button><button id="tr" aria-pressed="false">Highway line</button></div>
-<div id="spots" role="group" aria-label="Views"></div><button id="fold" aria-expanded="true" aria-controls="panel">Hide list</button>
-<div id="credit">Heights © DLR and Airbus, Copernicus. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Ground colours, trees, shops and sharp peaks are drawn from photos.</div>
-<div id="load"><b>Hunza Valley</b><i></i><span id="lt">Loading the mountains</span></div>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Explore Hunza in 3D: villages, forts, hotels, Jamatkhanas, schools, peaks and glaciers. Get directions on the real roads and drive them on screen.">
+<meta property="og:title" content="Hunza Valley in 3D"><meta property="og:description" content="Find a place, get directions, and drive the road in 3D."><meta property="og:image" content="https://hunzavalley.vercel.app/img/cover.jpg"><meta name="theme-color" content="#14262e">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/anek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module">
-import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-const $=i=>document.getElementById(i),small=matchMedia('(max-width:760px),(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const fail=e=>{$('lt').textContent='The 3D view could not start: '+(e?.message||e)};
-try{
-// ---------- files
-let dirty=true,got=0;const total=24.2e6;
-const get=async f=>{const r=await fetch(f);if(!r.ok)throw new Error(f+' did not load');const rd=r.body.getReader(),a=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;got+=value.length;const w=Math.min(99,got/total*100);document.querySelector('#load i').style.setProperty('--w',w+'%');$('lt').textContent=`Loading the mountains, ${(got/1e6).toFixed(0)} of ${(total/1e6).toFixed(0)} MB`}const o=new Uint8Array(n);let k=0;for(const v of a){o.set(v,k);k+=v.length}return o.buffer};
-const js=b=>JSON.parse(new TextDecoder().decode(b));
-const bin=async b=>{const t=js(b),n=t.map(x=>atob(x)),o=new Uint8Array(n.reduce((a,x)=>a+x.length,0));let k=0;for(const x of n)for(let i=0;i<x.length;i++)o[k++]=x.charCodeAt(i);return new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()};
-const [mb,pb,h0,h1,t0,o0,...pics]=await Promise.all(['meta.json','places.json','height.json','houses.json','trees.json','objects.json',...[...'DCGHLPABNK'].map(k=>k+'.jpg')].map(get));
-const M=js(mb),PL=js(pb),[hb,ho,tb,ob]=await Promise.all([h0,h1,t0,o0].map(bin));$('lt').textContent='Building the valley';await new Promise(r=>setTimeout(r,30));
-// ---------- scene
-const R=new THREE.WebGLRenderer({canvas:$('view'),antialias:true,logarithmicDepthBuffer:true,powerPreference:'high-performance'});
-R.setPixelRatio(Math.min(devicePixelRatio,small?1.5:2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=!small;R.shadowMap.type=THREE.PCFSoftShadowMap;
-const S=new THREE.Scene();S.fog=new THREE.FogExp2('#c3d6ea',.0006);const dir=new THREE.Vector3(-.62,.56,.55).normalize();
-const sky=new THREE.Mesh(new THREE.SphereGeometry(5000,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{sd:{value:dir}},vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 v;uniform vec3 sd;void main(){float h=max(v.y,0.);vec3 c=mix(vec3(.80,.88,.95),vec3(.16,.36,.70),pow(h,.5));float d=max(dot(normalize(v),sd),0.);c+=vec3(1.,.85,.6)*(pow(d,8.)*.12+pow(d,600.)*2.);gl_FragColor=vec4(c,1.);}'}));sky.renderOrder=-1;S.add(sky);
-const sun=new THREE.DirectionalLight('#fff0d8',3.5);sun.castShadow=!small;sun.shadow.mapSize.set(4096,4096);S.add(sun,sun.target,new THREE.HemisphereLight('#c4d8f0','#7a6a55',1.35));
-// ---------- ground
-const tex=async(b,max)=>{let bm=await createImageBitmap(new Blob([b],{type:'image/jpeg'}),{imageOrientation:'none'});if(bm.width>max||bm.height>max){const k=max/Math.max(bm.width,bm.height),c=new OffscreenCanvas(Math.round(bm.width*k),Math.round(bm.height*k));c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm=c}const t=new THREE.CanvasTexture(bm);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();return t};
-// close to the ground, fine grain is added so that it does not look like a blurred photo
-const grain=m=>{m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 wp;').replace('#include <begin_vertex>','#include <begin_vertex>\nwp=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 wp;float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}').replace('#include <map_fragment>','#include <map_fragment>\nfloat gd=length(vViewPosition);vec2 gp=mod(wp.xz,64.);float gn=(ns(gp*22.)-.5)*.34*exp(-gd*.16)+(ns(gp*90.+wp.y*40.)-.5)*.42*exp(-gd*.7)+(ns(gp*340.)-.5)*.35*exp(-gd*3.);diffuseColor.rgb*=1.+gn;')};return m};
-const HB=new Uint8Array(hb),P={};let off=0;const X=j=>M.X0+j*M.dx,Z=i=>M.Z0+i*M.dy;const max=Math.min(R.capabilities.maxTextureSize,small?3072:8192);
-for(const [n,k] of [...M.keys].entries()){
-  const [i0,i1,j0,j1]=M.box[k],s=M.step[k],h=Math.round((i1-i0-1)/s)+1,w=Math.round((j1-j0-1)/s)+1,q=new Float32Array(h*w);for(let i=0,a=0;i<h;i++){let v=0;for(let j=0;j<w;j++,a++){v=(v+HB[off+a]+HB[off+h*w+a]*256)&65535;q[a]=M.lo+v*M.sc}}off+=q.length*2;P[k]={i0,j0,s,h,w,q};
-  const ps=new Float32Array(h*w*3),nr=new Float32Array(h*w*3),uv=new Float32Array(h*w*2);
-  for(let i=0,a=0;i<h;i++)for(let j=0;j<w;j++,a++){ps[a*3]=X(j0+j*s);ps[a*3+1]=q[a];ps[a*3+2]=Z(i0+i*s);const l=q[a-(j>0)],r=q[a+(j<w-1)],u=q[a-(i>0?w:0)],d=q[a+(i<h-1?w:0)],gx=(l-r)/(((j>0)+(j<w-1))*s*M.dx),gz=(u-d)/(((i>0)+(i<h-1))*s*M.dy),L=1/Math.hypot(gx,1,gz);nr[a*3]=gx*L;nr[a*3+1]=L;nr[a*3+2]=gz*L;uv[a*2]=(j*s+.5)/(j1-j0);uv[a*2+1]=(i*s+.5)/(i1-i0)}
-  const hole=Object.keys(M.par).filter(o=>M.par[o]===k),ix=[];
-  for(let i=0;i<h-1;i++)for(let j=0;j<w-1;j++){const I=i0+i*s,J=j0+j*s;let cut=false;for(const o of hole){const b=M.box[o];if(I>=b[0]-1e-6&&I+s<=b[1]-1+1e-6&&J>=b[2]-1e-6&&J+s<=b[3]-1+1e-6)cut=true}if(cut)continue;const a=i*w+j,b=a+1,c=a+w,d=c+1;(i+j)%2?ix.push(a,c,b,b,c,d):ix.push(a,c,d,a,d,b)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(ps,3));g.setAttribute('normal',new THREE.BufferAttribute(nr,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(ix);
-  const m=new THREE.Mesh(g,grain(new THREE.MeshStandardMaterial({map:await tex(pics[n],max),roughness:.95})));m.receiveShadow=true;m.castShadow=true;S.add(m)}
-const ground=(x,z)=>{const j=(x-M.X0)/M.dx,i=(z-M.Z0)/M.dy;for(const k of 'ABNKLPHCGD'){const p=P[k],u=(i-p.i0)/p.s,v=(j-p.j0)/p.s;if(u<0||v<0||u>=p.h-1||v>=p.w-1)continue;const a=Math.floor(u),b=Math.floor(v),fu=u-a,fv=v-b,o=a*p.w+b;return (p.q[o]*(1-fv)+p.q[o+1]*fv)*(1-fu)+(p.q[o+p.w]*(1-fv)+p.q[o+p.w+1]*fv)*fu}return 15};
-{ // sides of the block
-  const p=P.D,v=[],n=[],ix=[],bs=M.lo-5;const edge=(pt,cnt,nn)=>{const o=v.length/3;for(let k=0;k<cnt;k++){const [x,y,z]=pt(k);v.push(x,y,z,x,bs,z);n.push(...nn,...nn);if(k)ix.push(o+2*k-2,o+2*k-1,o+2*k,o+2*k,o+2*k-1,o+2*k+1)}};
-  const A=(i,j)=>[X(j*p.s),p.q[i*p.w+j],Z(i*p.s)];edge(k=>A(0,k),p.w,[0,0,-1]);edge(k=>A(p.h-1,k),p.w,[0,0,1]);edge(k=>A(k,0),p.h,[-1,0,0]);edge(k=>A(k,p.w-1),p.h,[1,0,0]);
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setIndex(ix);S.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:'#4a4037',side:THREE.DoubleSide})))}
-// ---------- houses, from the outline of every building
-const paint=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9});
-{ const ft=new THREE.TextureLoader().load('m_facade.jpg',()=>dirty=true);ft.flipY=false;ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.colorSpace=THREE.SRGBColorSpace;ft.anisotropy=8;const uv=[],n=M.nh,y=new Float32Array(ho,0,n*2),r=new Float32Array(ho,n*8,M.nr*2),c=new Uint8Array(ho,n*8+M.nr*8,n),cw=new Uint8Array(ho,n*9+M.nr*8,n*2),v=[],N=[],C=[],ix=[];let q=0;
-  for(let b=0;b<n;b++){let g=[];for(let k=0;k<c[b];k++,q++)g.push(new THREE.Vector2(r[q*2],r[q*2+1]));if(THREE.ShapeUtils.area(g)<0)g.reverse();const y0=y[b*2],y1=y[b*2+1],w=M.pal[cw[b*2]],f=M.pal[cw[b*2+1]];
-    g.forEach((a,k)=>{const d=g[(k+1)%g.length],o=v.length/3,L=Math.hypot(d.x-a.x,d.y-a.y)||1,nx=(d.y-a.y)/L,nz=-(d.x-a.x)/L;v.push(a.x,y0,a.y,a.x,y1,a.y,d.x,y1,d.y,d.x,y0,d.y);const nb=Math.round(L/.036),fv=(y1-y0)/.034;if(nb>0)uv.push(0,fv,0,0,nb,0,nb,fv);else for(let t=0;t<4;t++)uv.push(.02,.02);for(let t=0;t<4;t++){N.push(nx,0,nz);C.push(...w)}ix.push(o,o+1,o+2,o,o+2,o+3)});
-    const o=v.length/3;for(const a of g){v.push(a.x,y1,a.y);N.push(0,1,0);C.push(...f);uv.push(.02,.02)}for(const t of THREE.ShapeUtils.triangulateShape(g,[]))ix.push(o+t[0],o+t[2],o+t[1])}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:ft,vertexColors:true,roughness:.9}));m.castShadow=m.receiveShadow=true;S.add(m)}
-// ---------- forts, bazaars, bridges, highway line
-let road;const pic={};for(const m of M.mats){const t=new THREE.TextureLoader().load('m_'+m+'.jpg',()=>dirty=true);t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;pic[m]=new THREE.MeshStandardMaterial({map:t,vertexColors:true,roughness:m==='steel'||m==='glass'?.45:.92,metalness:m==='steel'?.6:0})}
-// moving water: small waves run down the valley, white water where the river is steep
-const clock={value:0},wet=(m,flow,deep,light)=>{const w=new THREE.MeshStandardMaterial({color:deep,roughness:.16,metalness:.05,transparent:true,opacity:flow?.93:.96,vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});w.onBeforeCompile=s=>{s.uniforms.tm=clock;s.uniforms.lc={value:new THREE.Color(light)};
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 flowuv;varying vec2 fu;varying vec3 wp;varying float fo;').replace('#include <begin_vertex>','#include <begin_vertex>\nfu=flowuv;wp=position;fo=color.r;').replace('#include <color_vertex>','vColor=vec3(1.);');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 fu;varying vec3 wp;varying float fo;uniform float tm;uniform vec3 lc;float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}float wv(vec2 p){'+(flow?'float t=tm*(.55+1.3*fo);return ns(vec2(p.x*7.,p.y*9.-t*1.5))*.5+ns(vec2(p.x*16.+2.,p.y*20.-t*3.4))*.3+ns(vec2(p.x*38.,p.y*44.-t*7.))*.2;':'float t=tm*.5;return ns(p*5.+t*.35)*.5+ns(p*13.-vec2(t*.6,t*.2))*.3+ns(p*31.+t)*.2;')+'}').replace('#include <color_fragment>','#include <color_fragment>\nfloat vd=length(vViewPosition);float hh=wv(fu);'+(flow?'float ed=smoothstep(.0,.10,fu.x)*smoothstep(.0,.10,1.-fu.x);float fm=smoothstep(.62-.30*fo,.80-.22*fo,hh)*(.18+.95*fo)+(1.-ed)*.30*smoothstep(.4,.7,hh);diffuseColor.rgb=mix(diffuseColor.rgb,lc,smoothstep(.35,.75,hh)*.55);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.92,.92),clamp(fm,0.,.92));diffuseColor.a*=mix(.55,1.,ed);':'diffuseColor.rgb=mix(diffuseColor.rgb,lc,smoothstep(.3,.8,hh)*.35);')).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nfloat ee=.012;float fade=exp(-vd*.09);vec2 gr=vec2(wv(fu+vec2(ee,0.))-hh,wv(fu+vec2(0.,ee))-hh)/ee;normal=normalize(normal+(viewMatrix*vec4(-gr.x,0.,-gr.y,0.)).xyz*'+(flow?'.055':'.03')+'*(.25+fade));')};return w};
-pic.water=wet('water',true,'#56817d','#a3bdb7');pic.lake=wet('lake',false,'#1288a3','#45bccb');
-for(const o of M.obj){let at=o.o;const cut=(n)=>{const b=ob.slice(at,at+n);at+=n;return b},n=o.v,pa=o.w?new Float32Array(cut(n*12)):new Uint16Array(cut(n*6)),uv=o.t?new Float32Array(cut(n*8)):null,na=new Int8Array(cut(n*3)),ca=new Uint8Array(cut(o.t?n:n*3)),ix=new Int32Array(cut(o.f*4)),f=new Float32Array(n*3),nn=new Float32Array(n*3),c=new Float32Array(n*3);
-  for(let k=0;k<n*3;k++){f[k]=o.w?pa[k]:o.lo[k%3]+pa[k]*o.sc;nn[k]=na[k]/127;const v=ca[o.t?(k/3|0):k]/255;c[k]=o.t?Math.pow(v,1.5):v}for(let k=1;k<ix.length;k++)ix[k]+=ix[k-1];
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(f,3));g.setAttribute('normal',new THREE.BufferAttribute(nn,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));if(uv){g.setAttribute('uv',new THREE.BufferAttribute(uv,2));if(o.m==='water'||o.m==='lake')g.setAttribute('flowuv',new THREE.BufferAttribute(uv,2))}g.setIndex(new THREE.BufferAttribute(new Uint32Array(ix.buffer),1));
-  const line=o.n.startsWith('Karakoram'),m=new THREE.Mesh(g,line?new THREE.MeshBasicMaterial({color:'#ff6a2b',side:THREE.DoubleSide}):o.m?pic[o.m]:paint);if(line){road=m;m.visible=false}else{m.receiveShadow=true;m.castShadow=o.m!=='water'&&o.m!=='lake'}S.add(m)}
-// ---------- trees
-{ const T=new Float32Array(tb),n=T.length/6,ring=(ls,k=6)=>{const v=[[0,0,0]],c=[.42],ix=[];ls.forEach(([y,r,s],q)=>{for(let a=0;a<k;a++){const t=a/k*6.283+q*.5,j=1+.16*Math.sin(a*2.4+q*1.7);v.push([Math.cos(t)*r*j,y,Math.sin(t)*r*j]);c.push(s)}});v.push([0,1,0]);c.push(1.15);for(let a=0;a<k;a++)ix.push(0,1+a,1+(a+1)%k);for(let q=0;q<ls.length-1;q++)for(let a=0;a<k;a++){const A=1+k*q+a,B=1+k*q+(a+1)%k;ix.push(A,A+k,B,B,A+k,B+k)}const e=1+k*(ls.length-1);for(let a=0;a<k;a++)ix.push(v.length-1,e+(a+1)%k,e+a);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v.flat(),3));g.setAttribute('color',new THREE.Float32BufferAttribute(c.flatMap(x=>[x,x,x]),3));g.setIndex(ix);g.computeVertexNormals();return g};
-  const kind=[[ring([[.16,.05,.4],[.36,.42,.75],[.62,.46,.95],[.85,.28,1.08]]),'#3b5a2b','#6b8a40',0],[ring([[.10,.03,.45],[.30,.10,.75],[.62,.09,1]],5),'#48692f','#7d9a48',1]],m4=new THREE.Matrix4(),qq=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),a=new THREE.Color(),b=new THREE.Color();
-  for(const [g,c0,c1,pop] of kind){const id=[];for(let k=0;k<n;k++)if((T[k*6+4]>.5?1:0)===pop)id.push(k);const im=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}),id.length);a.set(c0);b.set(c1);id.forEach((k,t)=>{const h=T[k*6+3],s=T[k*6+5];m4.compose(new THREE.Vector3(T[k*6],T[k*6+1]-.008,T[k*6+2]),qq.setFromAxisAngle(up,s*40),new THREE.Vector3(h*(.85+.3*s),h,h*(1.15-.3*s)));im.setMatrixAt(t,m4);im.setColorAt(t,a.clone().lerp(b,s))});im.castShadow=!small;im.frustumCulled=false;S.add(im)}}
-// ---------- camera
-const cam=new THREE.PerspectiveCamera(48,1,.01,9000),oc=new OrbitControls(cam,$('view'));oc.enableDamping=!still;oc.dampingFactor=.09;oc.zoomToCursor=true;oc.minDistance=.25;oc.maxDistance=2200;oc.maxPolarAngle=1.62;oc.zoomSpeed=1.3;
-let W,H;const nc=$('names'),cx=nc.getContext('2d'),dpr=Math.min(devicePixelRatio,2);
-const size=()=>{W=innerWidth;H=innerHeight;R.setSize(W,H,false);nc.width=W*dpr;nc.height=H*dpr;cam.aspect=W/H;const sh=!small&&W>760?-168:0;W>760?cam.setViewOffset(W,H,sh,0,W,H):$('panel').classList.contains('shut')?cam.clearViewOffset():cam.setViewOffset(W,H,0,H*.2,W,H);cam.updateProjectionMatrix();dirty=true};addEventListener('resize',size);
-let fly=null;const to=(p,t,ms=2600)=>{p=new THREE.Vector3(...p);t=new THREE.Vector3(...t);if(still){cam.position.copy(p);oc.target.copy(t);dirty=true;return}const d=cam.position.distanceTo(p);fly={a:cam.position.clone(),b:p,c:oc.target.clone(),d:t,t0:performance.now(),ms,up:Math.min(160,d*.16)}};
-const stop=()=>{fly=null};$('view').addEventListener('pointerdown',stop);$('view').addEventListener('wheel',stop,{passive:true});
-const DIST={school:1.5,health:1.5,ground:3.2,town:14,village:8,pasture:11,peak:70,glacier:60,lake:14,pass:45,fort:1.1,heritage:4,bridge:4,view:9,bazaar:4};
-const look=p=>{if(p.d){const [x,y,z]=p.p,b=p.k==='health'?.95:1.15;return [[x+p.d[0]*b+p.d[1]*.35,Math.max(y+.5,ground(x+p.d[0]*b,z+p.d[1]*b)+.2),z+p.d[1]*b-p.d[0]*.35],[x,y+.05,z]]}let [x,y,z]=p.p,d=DIST[p.k];if(p.n==='Attabad Lake')d=70;if(p.n==='Passu Cones')d=70;if(p.n.startsWith('Sacred'))d=1;if(/bridge/i.test(p.n)&&p.k==='bridge')d=2.6;const f=p.n==='Baltit Fort'?M.forts.baltit:p.n==='Altit Fort'?M.forts.altit:p.n.startsWith('Sacred')?M.forts.sacred:null;const cs={'Ganish old pool':['ganish',-20,-38,26,1,3,0],'Ganish old village':['ganish',-40,-26,34,14,16,0],'Attabad boats':['boats',-30,52,13,4,9,1],'Khunjerab gate':['gate',-26,-62,11,0,0,9],"Eagle's Nest Hotel":['eagle',-34,-48,16,0,2,2],'Queen Victoria Monument':['ruin',-13,-15,8,0,0,1]}[p.n];if(cs){const f=M.forts[cs[0]],at=(u,v,h)=>[f.a[0]+(f.u[0]*u+f.v[0]*v)*.01,f.y+h*.01,f.a[1]+(f.u[1]*u+f.v[1]*v)*.01];const c=at(cs[1],cs[2],cs[3]);c[1]=Math.max(c[1],ground(c[0],c[2])+.02);return [c,at(cs[4],cs[5],cs[6])]}if(p.n.endsWith(' Bazaar')){const f=M.forts[p.n[0]==='K'?'kbaz':'abaz'],at=(u,v,h)=>{const x=f.a[0]+(f.u[0]*u+f.v[0]*v)*.01,z=f.a[1]+(f.u[1]*u+f.v[1]*v)*.01;return [x,ground(x,z)+h*.01,z]};return [at(-26,p.n[0]==='K'?1:3,p.n[0]==='K'?7:9),at(30,0,2)]}if(p.n==='Altit old town pool'){const f=M.forts.altit,at=(u,v,h)=>[f.a[0]+(f.u[0]*u+f.v[0]*v)*.01,f.y+h*.01,f.a[1]+(f.u[1]*u+f.v[1]*v)*.01];return [at(-16,-92,24),at(-3,-49,-11)]}if(p.n.startsWith('Attabad Tunnel'))d=1.6;if(p.n==='KKH bridge, Ganish')return [near(36.3117,74.67235,16),near(36.3122,74.67361,-4)];if(p.n.startsWith('Lady'))return [near(36.335,74.6625,1500),near(36.39,74.6685,-150)];if(p.n==='Passu Cones')return [near(36.464,74.8925,60),near(36.52,74.918,-300)];
-  if(f){const L=p.n==='Baltit Fort'?[4,-66,10,19,5,1]:p.k==='fort'?[-34,-66,30,6,6,0]:[-32,-31,6,2,4,5],at=(u,v,h)=>[f.a[0]+(f.u[0]*u+f.v[0]*v)*.01,f.y+h*.01,f.a[1]+(f.u[1]*u+f.v[1]*v)*.01];return [at(L[0],L[1],L[2]),at(L[3],L[4],L[5])]}
-  let best=null;for(const a of [0,.5,-.5,1,-1,1.6,-1.6,2.3,-2.3,3.14]){const c=[x+Math.sin(a)*d*.82,0,z+Math.cos(a)*d*.82];c[1]=Math.max(y+d*(p.k==='bridge'?.2:.5),ground(c[0],c[2])+d*.12);const e=c[1]-y;if(!best||e<best.e-.05*d)best={e,c}}return [best.c,[x,y+d*.02,z]]};
-function near(la,lo,up){const x=M.X0+(lo-74)*3600*M.dx,z=M.Z0+(37-la)*3600*M.dy;return [x,ground(x,z)+up/100,z]}
-const byName=n=>PL.find(p=>p.n===n),SP=[['Whole Hunza',()=>[[-60,560,820],[0,20,40]]],['Central Hunza',()=>[near(36.245,74.61,2700),near(36.335,74.67,0)]],['View from Duikar',()=>{const p=near(36.3222,74.6904,25);return [p,[p[0]-7.66,p[1]-1.5,p[2]+6.43]]}],...['Aliabad Bazaar','Karimabad Bazaar','Baltit Fort','Altit Fort','Ganish old pool','Altit old town pool','Mominabad','High School, Karimabad','Aliabad Hospital','KKH bridge, Ganish','Karimabad Shabaran (Baltit polo ground)','Altit Shabaran','Attabad boats','Attabad Tunnel 5','Khunjerab gate',"Eagle's Nest Hotel",'Attabad Lake','Sacred Rocks (Haldeikish)','Lady Finger (Bublimotin)','Passu Cones','Hussaini Suspension Bridge','Shimshal','Khunjerab Pass'].map(n=>[n,()=>look(byName(n))]),['Highway at Passu',()=>[near(36.485,74.8809,9),near(36.4905,74.8803,4)]],['Rakaposhi',()=>[near(36.312,74.63,900),near(36.1427,74.4884,-900)]]];
-$('spots').append(...SP.map(([n,f])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{to(...f());sel=n;dirty=true};return b}));
-// ---------- list
-const KN={town:'Towns',village:'Villages',school:'Schools',health:'Hospitals',fort:'Forts',bazaar:'Bazaars',peak:'Peaks',glacier:'Glaciers',lake:'Lakes',pass:'Passes',view:'Views',bridge:'Bridges, tunnels',ground:'Shabarans, grounds',heritage:'Heritage',pasture:'Pastures'};let kind='',sel='';
-$('sub').textContent=`${PL.length} places. Pick one and fly there`;
-const draw=()=>{const q=$('q').value.trim().toLowerCase(),A=PL.filter(p=>(!kind||p.k===kind)&&(!q||p.n.toLowerCase().includes(q)||(p.u||'').includes(q))).sort((a,b)=>(a.k==='town'?0:1)-(b.k==='town'?0:1)||a.n.localeCompare(b.n));$('none').style.display=A.length?'none':'block';
-  $('list').replaceChildren(...A.map(p=>{const l=document.createElement('li'),b=document.createElement('button'),s=document.createElement('span'),m=document.createElement('small');s.textContent=p.n;m.textContent=(p.g==='Nagar'?'Nagar, ':'')+p.e.toLocaleString('en')+' m';b.append(s,m);b.className=p.n===sel?'on':'';b.onclick=()=>{sel=p.n;to(...look(p));for(const e of $('list').querySelectorAll('.on'))e.className='';b.className='on';if(innerWidth<=760)shut(true)};l.append(b);return l}))};
-$('kinds').append(...[['','All'],...Object.entries(KN)].map(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',k===kind);b.onclick=()=>{kind=k;for(const e of $('kinds').children)e.setAttribute('aria-pressed',e===b);draw();dirty=true};return b}));$('q').oninput=draw;draw();
-const shut=v=>{$('panel').classList.toggle('shut',v);$('fold').textContent=v?'Show list':'Hide list';$('fold').setAttribute('aria-expanded',!v);size()};$('fold').onclick=()=>shut(!$('panel').classList.contains('shut'));
-let names=true;$('tn').onclick=()=>{names=!names;$('tn').setAttribute('aria-pressed',names);dirty=true};$('tr').onclick=()=>{road.visible=!road.visible;$('tr').setAttribute('aria-pressed',road.visible);dirty=true};
-// ---------- names on the picture
-const COL={school:'#1c4f8c',health:'#a8203a',ground:'#5a6b20',town:'#b3261e',village:'#1d5c37',pasture:'#56662a',peak:'#23364f',glacier:'#1a6482',lake:'#0c647d',pass:'#65397f',fort:'#8a3b12',heritage:'#8a3b12',bridge:'#5a4632',view:'#6d5100',bazaar:'#9a3d0d'},PR={school:8,health:7,ground:4,town:0,fort:1,bazaar:2,lake:3,peak:2,village:3,pass:4,bridge:4,heritage:5,view:6,glacier:5,pasture:7},FAR={school:16,health:22,ground:70,town:900,peak:700,lake:250,fort:60,bazaar:45,village:170,pass:420,glacier:260,bridge:60,heritage:30,view:60,pasture:120};
-const BIG=new Set(['Rakaposhi','Ultar Sar','Distaghil Sar','Batura Sar','Khunjerab Pass','Attabad Lake','Shimshal','Passu','Misgar','Zoodkhun','Passu Cones','Batura Glacier','Hispar Glacier']);
-let hits=[];const v3=new THREE.Vector3(),vis=(x,y,z)=>{const c=cam.position,n=26;for(let k=2;k<n;k++){const t=k/n,px=c.x+(x-c.x)*t,pz=c.z+(z-c.z)*t,py=c.y+(y-c.y)*t;if(ground(px,pz)>py)return false}return true};
-const labels=()=>{cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);hits=[];if(!names)return;const left=W>760?346:0,L=[];
-  for(const p of PL){if(kind&&p.k!==kind)continue;const [x,y,z]=p.p,d=Math.hypot(x-cam.position.x,y-cam.position.y,z-cam.position.z);if(d>FAR[p.k]*(BIG.has(p.n)?6:kind?4:1)&&p.n!==sel)continue;const lift=p.k==='fort'?.24:Math.min(1.6,d*.03);v3.set(x,y+lift,z).project(cam);if(v3.z>1||v3.x<-1||v3.x>1||v3.y<-1||v3.y>1)continue;L.push({p,d,x:(v3.x*.5+.5)*W,y:(-v3.y*.5+.5)*H,lift,s:(p.n===sel?-9:0)+PR[p.k]-(BIG.has(p.n)?2:0)+d/200})}
-  L.sort((a,b)=>a.s-b.s);const B=[];cx.textBaseline='middle';
-  for(const l of L){if(B.length>70)break;const big=l.p.k==='town'||l.p.n===sel;cx.font=`600 ${big?16:14}px Archivo,Arial,sans-serif`;const t=l.p.n+(l.p.s?'  '+l.p.e.toLocaleString('en')+' m':''),w=cx.measureText(t).width+16,h=big?26:23,x=l.x-w/2,y=l.y-h-10;if(x<left||x+w>W-4||y<64&&W>760||y<4)continue;if(B.some(b=>x<b[0]+b[2]+4&&x+w+4>b[0]&&y<b[1]+b[3]+3&&y+h+3>b[1]))continue;if(!vis(l.p.p[0],l.p.p[1]+Math.max(l.lift,.3),l.p.p[2]))continue;B.push([x,y,w,h]);hits.push([x,y,w,h,l.p]);cx.strokeStyle='#ffffffcc';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(l.x,y+h);cx.lineTo(l.x,l.y);cx.stroke();cx.fillStyle=l.p.n===sel?'#f2a154':COL[l.p.k];cx.beginPath();cx.roundRect(x,y,w,h,6);cx.fill();cx.fillStyle=l.p.n===sel?'#20160b':'#fff';cx.fillText(t,x+8,y+h/2+.5)}};
-let dn;const cv=$('view');cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);const hit=e=>hits.find(b=>e.clientX>=b[0]&&e.clientX<=b[0]+b[2]&&e.clientY>=b[1]&&e.clientY<=b[1]+b[3]);cv.addEventListener('pointerup',e=>{if(dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<6){const h=hit(e);if(h){sel=h[4].n;to(...look(h[4]));draw()}}});cv.addEventListener('pointermove',e=>{if(!e.buttons)cv.style.cursor=hit(e)?'pointer':'grab'});
-oc.addEventListener('change',()=>dirty=true);
-let lastW=0;const step=now=>{if(fly){const u=Math.min(1,(now-fly.t0)/fly.ms),e=u<.5?4*u*u*u:1-(-2*u+2)**3/2;cam.position.lerpVectors(fly.a,fly.b,e);cam.position.y+=Math.sin(Math.PI*e)*fly.up;oc.target.lerpVectors(fly.c,fly.d,e);dirty=true;if(u===1)fly=null}
-  oc.update();const g=ground(cam.position.x,cam.position.z)+.06;if(!still&&!document.hidden&&now-lastW>(small?66:40)&&cam.position.y-g<45){lastW=now;clock.value=now/1000%2000;dirty=true}if(cam.position.y<g){cam.position.y=g;cam.lookAt(oc.target);dirty=true}
-  if(dirty){dirty=false;const d=cam.position.distanceTo(oc.target),r=Math.max(2.5,Math.min(560,d*1.5));sky.position.copy(cam.position);S.fog.density=.0011/Math.max(1,cam.position.y/60);sun.target.position.copy(oc.target);sun.position.copy(oc.target).addScaledVector(dir,900);const c=sun.shadow.camera;c.left=-r;c.right=r;c.top=r;c.bottom=-r;c.near=10;c.far=1800;c.updateProjectionMatrix();sun.shadow.normalBias=r*.0012;R.render(S,cam);labels()}requestAnimationFrame(step)};
-size();const s0=SP[1][1]();cam.position.set(...s0[0]);oc.target.set(...s0[1]);if(document.fonts)document.fonts.ready.then(()=>dirty=true);
-R.render(S,cam);$('load').remove();requestAnimationFrame(step);window.hz={SP,look,byName,cam,oc,set:(a)=>{fly=null;cam.position.set(...a[0]);oc.target.set(...a[1]);dirty=true}};
-}catch(e){console.error(e);fail(e)}
-</script></body></html>
+</head><body>
+<canvas id="view" tabindex="0" aria-label="3D map of Hunza. Drag to turn, scroll to zoom, or use the search to go to a place."></canvas><canvas id="names" aria-hidden="true"></canvas>
+
+<main id="sheet" aria-label="Places and directions">
+  <button id="grip" aria-label="Make the panel larger or smaller"><i></i></button>
+  <div id="bar">
+    <button id="back" class="ib" aria-label="Back" hidden></button>
+    <label id="find"><span id="findicon"></span><input id="q" type="search" placeholder="Search Hunza" aria-label="Search Hunza" autocomplete="off" enterkeyhint="search"></label>
+    <button id="go" class="ib accent" aria-label="Directions" title="Directions"></button>
+  </div>
+  <div id="body"></div>
+</main>
+
+<div id="tools" role="group" aria-label="Map controls">
+  <button id="north" title="Turn to north" aria-label="Turn to north"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3 8 12h8z" fill="#d6471f"/><path d="M12 21l4-9H8z" fill="#8a9aa1"/></svg></button>
+  <button id="tilt" title="From above or 3D" aria-label="From above">2D</button>
+  <span class="pair"><button id="zin" aria-label="Zoom in" title="Zoom in"></button><button id="zout" aria-label="Zoom out" title="Zoom out"></button></span>
+  <span class="pair"><button id="tn" aria-pressed="true" aria-label="Names" title="Names"></button><button id="tr" aria-pressed="true" aria-label="Roads" title="Roads"></button></span>
+</div>
+
+<section id="hud" aria-label="Driving" hidden>
+  <div><b id="hroad"></b><span id="hnext"></span></div>
+  <div id="hprog"><i></i></div>
+  <div id="hctl"><button id="hplay" class="ib accent" aria-label="Pause"></button><span id="hspeed" role="group" aria-label="Speed"></span><span id="hleft"></span><button id="hend" class="txt">End drive</button></div>
+</section>
+<div id="tunnel" hidden><b></b><span></span></div>
+<div id="toast" role="status"></div>
+<footer id="credit">Heights © DLR and Airbus, Copernicus. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. <button id="about" class="link">What is real here?</button></footer>
+
+<div id="load"><svg viewBox="0 0 1000 260" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="lc"><rect id="lr" width="0" height="260"/></clipPath></defs><path id="l0"/><path id="l1" clip-path="url(#lc)"/></svg><div><h1>Hunza Valley</h1><p id="lt" role="status">Loading the mountains</p></div></div>
+<noscript>This 3D map needs JavaScript.</noscript>
+<script type="module" src="js/app.js"></script>
+</body></html>

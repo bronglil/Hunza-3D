@@ -1,35 +1,39 @@
-# Hunza 3D
+# Hunza Valley in 3D
 
-An interactive 3D map of the Hunza district in Gilgit-Baltistan, Pakistan. Search for a place or click its name and the camera flies there.
+An interactive 3D map of Hunza and Nagar in Gilgit-Baltistan, Pakistan. Live at https://hunzavalley.vercel.app
 
-- Real mountain shapes from satellite heights, with 402 named places
-- About 15,000 houses at their mapped positions, real roads, bridges, rivers, lakes and glacier outlines
-- Baltit Fort, Altit Fort, old Ganish with its pool, Altit old town pool, Ganish Bridge, Sacred Rocks, Lady Finger, Passu Cones, Khunjerab gate and more, shaped by hand from photos
+- **Find** 765 places: villages, forts, hotels, restaurants, Jamatkhanas, schools, hospitals, fuel, peaks, glaciers and more
+- **Directions** on 1,059 km of real, connected roads, with distance and estimated time
+- **Drive** the route on screen, over the bridges and through the Attabad tunnels
+- Share a place (`/#baltit-fort`) or a route (`/#from=aliabad&to=passu`)
 
 ## Run it
 
-It is a static site with no build step:
+A static site with no build step:
 
 ```
 npx serve .
 ```
 
-Then open the address it prints. Opening `index.html` directly from the disk does not work, because the page loads its data files.
+Opening `index.html` straight from the disk does not work, because the page loads its data files.
 
 ## Files
 
-| File | What it holds |
+| Path | What it holds |
 | --- | --- |
-| `index.html` | The page and all its code (three.js from jsDelivr) |
-| `height.json`, `objects.json`, `houses.json`, `trees.json` | Packed 3D data |
-| `places.json`, `meta.json` | Place names and settings |
-| `*.jpg` | Ground pictures, `m_*.jpg` are wall and road surfaces |
+| `index.html`, `css/site.css` | Page and styles |
+| `js/app.js` | Camera, panel, search, place page, directions, drive, names |
+| `js/world.js` | Ground, houses, forts, bridges, water, trees |
+| `js/roads.js` | Road network, shortest route, route line |
+| `js/look.js`, `js/kinds.js`, `js/stories.js` | Views, categories, short texts |
+| `data/` | Packed 3D data, places, roads, ground pictures (`s_*` are for phones) |
 
 ## What is real and what is drawn
 
-Heights, house outlines, roads, rivers, lakes and glacier outlines come from the sources below. Ground colours, trees, single shops, house heights and windows, the forts and the sharp peaks are drawn by hand or by code, so small details can differ from reality.
+Heights, roads, rivers, lakes, glacier outlines, most house outlines and most places come from the sources below. Forts, pools, bridges, the Ondra stairs and Sost Dry Port are shaped from photos and maps. Hotels, schools, hospitals and Jamatkhanas stand at their mapped position in a general design. Trees, shops, windows, ground colours, containers and most houses in Hyderabad are drawn. Places marked `"x":1` in `data/places.json` have an approximate position. Travel times are estimates.
 
 ## Credits
 
 - Heights: Copernicus DEM GLO-30. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.
-- Places, houses, roads, rivers, lakes, glaciers: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. `places.json`, `houses.json` and the roads and rivers in `objects.json` are derived from it and are available under the same licence.
+- Places, houses, roads, rivers, lakes, glaciers: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The files in `data/` derived from it are available under the same licence.
+- Fonts: Anek Latin and Noto Nastaliq Urdu, SIL Open Font License. 3D: three.js, MIT.

@@ -1,0 +1,138 @@
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {expect,get,json,unpack} from './data.js';
+import * as W from './world.js';
+import * as Roads from './roads.js';
+import {KIND,MENU,group,icon} from './kinds.js';
+import {look,near,setForts,WHOLE,HOME} from './look.js';
+import {STORY,START} from './stories.js';
+import {SKY} from './skyline.js';
+const $=i=>document.getElementById(i),phone=()=>innerWidth<=760,small=matchMedia('(max-width:760px),(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('l0').setAttribute('d',SKY);$('l1').setAttribute('d',SKY);
+const put=(id,k,s)=>$(id).innerHTML=icon(k,s);put('findicon','search');put('go','route',24);put('back','back');put('zin','plus');put('zout','minus');put('tn','tag');put('tr','road');put('hplay','pause',24);
+const main=async()=>{
+// ---------- first view: heights and the four large ground pictures
+const dirS=small?'data/s_':'data/',G=k=>get(dirS+k+'.webp');
+expect(small?4.9e6:11.3e6,(f,b)=>{$('lr').setAttribute('width',f*1000);$('lt').textContent=`Loading the mountains, ${(b/1e6).toFixed(0)} MB`});
+const[mb,pb,h0,...pic]=await Promise.all([get('data/meta.json'),get('data/places.json'),get('data/height.json'),...[...'DCGH'].map(G)]);
+expect(1,()=>{});const M=json(mb),PL=json(pb);setForts(M.forts);for(const p of PL)if(p.u)p.u=p.u.split(' - ')[0];
+const R=new THREE.WebGLRenderer({canvas:$('view'),antialias:true,logarithmicDepthBuffer:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,small?1.5:2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=!small;R.shadowMap.type=THREE.PCFSoftShadowMap;
+let dirty=true;const touch=()=>{dirty=true};
+const S=new THREE.Scene();S.fog=new THREE.FogExp2('#c3d6ea',.0006);const dir=new THREE.Vector3(-.62,.56,.55).normalize();
+const sky=new THREE.Mesh(new THREE.SphereGeometry(5000,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{sd:{value:dir}},vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 v;uniform vec3 sd;void main(){float h=max(v.y,0.);vec3 c=mix(vec3(.80,.88,.95),vec3(.16,.36,.70),pow(h,.5));float d=max(dot(normalize(v),sd),0.);c+=vec3(1.,.85,.6)*(pow(d,8.)*.12+pow(d,600.)*2.);gl_FragColor=vec4(c,1.);}'}));sky.renderOrder=-1;S.add(sky);
+const sun=new THREE.DirectionalLight('#fff0d8',3.5);sun.castShadow=!small;sun.shadow.mapSize.set(4096,4096);S.add(sun,sun.target,new THREE.HemisphereLight('#c4d8f0','#7a6a55',1.35));
+W.init(M,S,R,small,touch);W.buildGround(await unpack(h0));const ground=W.ground;
+for(const[i,k]of[...'DCGH'].entries())await W.paintGround(k,pic[i]);
+
+// ---------- camera
+const cam=new THREE.PerspectiveCamera(48,1,.01,9000),oc=new OrbitControls(cam,$('view'));Object.assign(oc,{enableDamping:!still,dampingFactor:.09,zoomToCursor:true,minDistance:.25,maxDistance:2200,maxPolarAngle:1.62,zoomSpeed:1.3});oc.listenToKeyEvents($('view'));oc.keyPanSpeed=30;
+let w,h,driving=null;const nc=$('names'),cx=nc.getContext('2d'),dpr=Math.min(devicePixelRatio,2);
+const size=()=>{w=innerWidth;h=innerHeight;R.setSize(w,h,false);nc.width=w*dpr;nc.height=h*dpr;cam.aspect=w/h;if(driving)cam.setViewOffset(w,h,0,h*(phone()?.2:.17),w,h);else if(!phone())cam.setViewOffset(w,h,-Math.round(($('sheet').offsetWidth+16)/2),0,w,h);else $('sheet').dataset.s==='low'?cam.clearViewOffset():cam.setViewOffset(w,h,0,h*.2,w,h);cam.updateProjectionMatrix();Roads.resize(w,h);dirty=true};addEventListener('resize',size);
+let fly=null;const to=(a,ms=2600)=>{const p=new THREE.Vector3(...a[0]),t=new THREE.Vector3(...a[1]);spin=false;if(still){cam.position.copy(p);oc.target.copy(t);touch();return}const d=cam.position.distanceTo(p);fly={a:cam.position.clone(),b:p,c:oc.target.clone(),d:t,t0:performance.now(),ms:Math.min(ms,900+d*22),up:Math.min(160,d*.16)}};
+let spin=false;const stop=()=>{fly=null;spin=false};$('view').addEventListener('pointerdown',stop);$('view').addEventListener('wheel',stop,{passive:true});
+const zoom=k=>{const v=cam.position.clone().sub(oc.target).multiplyScalar(k);v.setLength(Math.max(.3,Math.min(2000,v.length())));to([oc.target.clone().add(v).toArray(),oc.target.toArray()],350)};$('zin').onclick=()=>zoom(.55);$('zout').onclick=()=>zoom(1.8);
+const turn=(az,pol)=>{const v=cam.position.clone().sub(oc.target),s=new THREE.Spherical().setFromVector3(v);s.theta=az??s.theta;s.phi=pol??s.phi;const p=oc.target.clone().add(v.setFromSpherical(s));p.y=Math.max(p.y,ground(p.x,p.z)+.1);to([p.toArray(),oc.target.toArray()],700)};
+$('north').onclick=()=>turn(0);$('tilt').onclick=()=>{const top=oc.getPolarAngle()>.3;turn(top?0:null,top?.02:1.05)};
+const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),2600)};
+
+// ---------- panel
+const slug=n=>n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),byName=n=>PL.find(p=>p.n===n),bySlug=Object.fromEntries(PL.map(p=>[slug(p.n),p]));
+const el=(t,a={},...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(a))k==='html'?e.innerHTML=v:k.startsWith('on')?e[k]=v:k in e&&k!=='style'?e[k]=v:e.setAttribute(k,v);e.append(...c.filter(x=>x!=null));return e};
+const dot=k=>el('span',{className:'dot',style:`--c:${KIND[k].c}`,html:icon(k,19)}),dist=m=>m<950?`${Math.round(m/10)*10} m`:`${(m/1000).toFixed(m<9950?1:0)} km`;
+const area=p=>p.v&&!p.n.includes(p.v)?p.v:p.g==='Nagar'?'Nagar':'Hunza',body=$('body');
+let sel=null,cat='',view='home',past=[],roadsReady=false;const show=(...c)=>{body.replaceChildren(...c.flat().filter(Boolean));body.scrollTop=0};
+const snap=s=>{if(phone()){$('sheet').dataset.s=s;size()}};
+const row=(p,right)=>el('li',{},el('button',{className:p===sel?'on':'',onclick:()=>open(p)},dot(p.k),el('span',{},el('b',{textContent:p.n}),el('span',{textContent:`${KIND[p.k].one}, ${area(p)}`})),el('small',{textContent:right??''})));
+const count={};for(const p of PL)count[group(p.k)]=(count[group(p.k)]||0)+1;
+function home(){view='home';cat='';sel=null;past=[];$('back').hidden=true;$('q').value='';hash('');Roads.clear(S);
+  show(el('h1',{textContent:'Hunza Valley'}),el('p',{className:'sub',textContent:`${PL.length} places, from Chalt to Khunjerab Pass`}),
+    el('div',{className:'cats'},...MENU.slice(0,10).map(k=>catBtn(k))),
+    el('h3',{textContent:'Start here'}),el('div',{className:'pics'},...START.map(n=>{const p=byName(n);return el('button',{onclick:()=>open(p)},el('img',{src:`img/${slug(n)}.webp`,alt:'',loading:'lazy',width:320,height:200}),n)})),
+    el('h3',{textContent:'More on the map'}),el('div',{className:'cats'},...MENU.slice(10).map(k=>catBtn(k)),el('button',{onclick:()=>to(WHOLE())},el('span',{className:'dot',style:'--c:#52656e',html:icon('view',19)}),'See all of Hunza')))}
+const catBtn=k=>el('button',{onclick:()=>list(k)},dot(k),KIND[k].n,el('small',{textContent:count[k]}));
+const back=()=>{const f=past.pop();f?f():home()};$('back').onclick=back;const later=f=>{past.push(f);$('back').hidden=false};
+function list(k,again){if(!again)later(home);view='list';cat=k;sel=null;touch();const A=PL.filter(p=>group(p.k)===k),big=k==='peak'||k==='pass';A.sort((a,b)=>big?b.e-a.e:(a.k==='town'||a.k==='fort'?0:1)-(b.k==='town'||b.k==='fort'?0:1)||a.n.localeCompare(b.n));
+  show(el('h2',{textContent:KIND[k].n}),el('p',{className:'sub',textContent:`${A.length} on the map`}),el('ul',{className:'rows'},...A.map(p=>row(p,p.e.toLocaleString('en')+' m'))));snap('mid')}
+const WORD={stay:'hotel hotels guest house hostel stay room',eat:'restaurant food cafe eat dinner',jamat:'jamatkhana jamat khana mosque',school:'school college academy',health:'hospital doctor health clinic medical',service:'fuel petrol pump diesel bank atm police',ground:'shabaran polo ground cricket stadium',heritage:'fort heritage history',village:'village town',peak:'mountain peak',lake:'lake',glacier:'glacier',bridge:'bridge tunnel',view:'viewpoint'};
+const flat=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u0600-\u06ff ]/g,' ').trim();for(const p of PL)p.q=flat(p.n)+' '+flat(p.v||'')+' '+(p.u||'');
+const search=(q,max=40)=>{const t=flat(q).split(/\s+/).filter(Boolean);if(!t.length)return[];const s=[];for(const p of PL){const wd=WORD[group(p.k)]||'';if(!t.every(x=>p.q.includes(x)||x.length>3&&wd.includes(x)))continue;const n=flat(p.n);s.push([(n===t.join(' ')?-20:n.startsWith(t[0])?-6:n.includes(t[0])?-3:0)+KIND[p.k].r,p])}return s.sort((a,b)=>a[0]-b[0]||a[1].n.length-b[1].n.length).slice(0,max).map(x=>x[1])};
+function find(){const q=$('q').value;if(!q.trim()){if(view==='find')home();return}if(view!=='find'){later(home)}view='find';cat='';const A=search(q);show(A.length?el('ul',{className:'rows'},...A.map(p=>row(p))):el('p',{className:'empty',textContent:`No place called “${q.trim()}” yet. Try a village name, or a word like hotel, school or fort.`}));snap('high')}
+$('q').oninput=find;$('q').onfocus=()=>{if(phone())snap('high')};$('q').onkeydown=e=>{if(e.key==='Enter'){const p=search($('q').value,1)[0];if(p){$('q').blur();open(p)}}};
+addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus()}if(e.key==='Escape'){if(driving)endDrive();else if(view!=='home')back()}});
+const hash=s=>history.replaceState(null,'',s?'#'+s:location.pathname+location.search);
+const PIC=new Set(START);
+function open(p,o={}){if(!o.again){const v=view,k=cat,q=$('q').value,s=sel;later(v==='list'?()=>list(k,1):v==='find'?()=>{$('q').value=q;view='';find();past.pop();view='find'}:v==='place'&&s?()=>open(s,{again:1}):home)}
+  view='place';sel=p;hash(slug(p.n));if(!o.stay)to(look(p));Roads.clear(S);touch();
+  const nr=roadsReady&&Roads.nearest(p.p[0],p.p[2]),close=PL.filter(q=>q!==p&&['stay','eat','jamat','health','service','heritage','fort','view','school'].includes(q.k)).map(q=>[Math.hypot(q.p[0]-p.p[0],q.p[2]-p.p[2])*100,q]).filter(a=>a[0]<4000).sort((a,b)=>a[0]-b[0]),kinds={},nb=[];for(const a of close){const g=group(a[1].k);kinds[g]=(kinds[g]||0)+1;if(kinds[g]<=(g==='stay'||g==='eat'?2:1))nb.push(a);if(nb.length>6)break}
+  show(PIC.has(p.n)&&el('img',{src:`img/${slug(p.n)}.webp`,alt:'',className:'hero',style:'width:calc(100% + 36px);margin:0 -18px 14px;display:block;aspect-ratio:16/8;object-fit:cover'}),
+    p.u&&el('p',{className:'ur',lang:'ur',textContent:p.u}),el('h2',{textContent:p.n}),el('p',{className:'tag sub'},dot(p.k),`${KIND[p.k].one}, ${area(p)}`),
+    STORY[p.n]&&el('p',{className:'story',textContent:STORY[p.n]}),
+    el('div',{className:'acts'},el('button',{className:'main',onclick:()=>plan(null,p),html:icon('route',20)+'Directions'}),el('button',{className:'quiet',onclick:()=>{spin=!spin;touch()},title:'Look around',html:icon('spin',20)+'Look around'}),el('button',{className:'quiet',title:'Copy link',ariaLabel:'Copy link',onclick:async()=>{try{await navigator.clipboard.writeText(location.href);toast('Link copied')}catch{toast('Copy the address from your browser')}},html:icon('link',20)})),
+    el('dl',{className:'facts'},el('dt',{textContent:'Height'}),el('dd',{textContent:p.e.toLocaleString('en')+' m'}),el('dt',{textContent:'Position'}),el('dd',{textContent:`${p.la.toFixed(4)}, ${p.lo.toFixed(4)}`}),nr&&el('dt',{textContent:'Nearest road'}),nr&&el('dd',{textContent:nr.d<.35?'At the road':dist(nr.d*100)+' away'})),
+    p.x&&el('p',{className:'note',textContent:'The exact position is not on any map we can use. It is placed from descriptions, so it can be a few hundred metres off.'}),
+    nb.length&&el('h3',{textContent:'Close by'}),nb.length&&el('ul',{className:'rows'},...nb.map(a=>row(a[1],dist(a[0])))));snap('mid')}
+
+// ---------- directions
+let A=null,B=null,trip=null;
+function plan(a,b){if(!roadsReady)return toast('The roads are still loading. Try again in a moment.');if(view!=='plan'){const s=sel;later(s?()=>open(s,{again:1}):home)}view='plan';sel=null;cat='';if(a)A=a;if(b)B=b;if(A===B)A=null;
+  const res=el('div'),fld=(cls,label,p,set)=>{const i=el('input',{type:'text',ariaLabel:label,placeholder:label,value:p?p.n:'',autocomplete:'off'});i.onfocus=()=>{i.select();if(phone())snap('high')};i.oninput=()=>{const L=search(i.value,8);res.replaceChildren(el('ul',{className:'rows'},...L.map(q=>{const r=row(q);r.firstChild.onclick=()=>{set(q);draw()};return r})))};i.onkeydown=e=>{if(e.key==='Enter'){const q=search(i.value,1)[0];if(q){set(q);i.blur();draw()}}};return el('div',{className:'f '+cls},i)};
+  const draw=()=>{show(el('h2',{textContent:'Directions'}),el('div',{id:'ends'},fld('a','Start from',A,q=>A=q),fld('b','Go to',B,q=>B=q),el('button',{id:'swap',ariaLabel:'Swap start and end',title:'Swap',html:icon('swap',22),onclick:()=>{[A,B]=[B,A];draw()}})),res);res.replaceChildren();if(A&&B)calc();else res.append(el('p',{className:'empty',textContent:'Choose two places. The route follows the mapped roads.'}),el('h3',{textContent:'Popular drives'}),el('ul',{className:'rows'},...[['Aliabad','Karimabad'],['Karimabad','Attabad Lake'],['Aliabad','Passu'],['Sost','Khunjerab Pass']].map(([x,y])=>el('li',{},el('button',{onclick:()=>{A=byName(x);B=byName(y);draw()}},el('span',{className:'dot',style:'--c:#f59a3c;color:#14262e',html:icon('route',19)}),el('b',{textContent:`${x} to ${y}`}))))));if(!A)body.querySelector('.a input').focus({preventScroll:true})};
+  const calc=()=>{hash(`from=${slug(A.n)}&to=${slug(B.n)}`);trip=Roads.route(A.p,B.p);if(!trip||!trip.legs.length){res.replaceChildren(el('p',{className:'empty',textContent:'No mapped road connects these two places.'}));return}
+    Roads.draw(trip,S);const b=Roads.bounds(),c=b.getCenter(new THREE.Vector3()),r=Math.max(3,b.getSize(new THREE.Vector3()).length()*.62)*Math.max(1,1.2/cam.aspect);to([[c.x,c.y+r*1.35,c.z+r*.95],[c.x,c.y,c.z]]);const m=Math.max(1,Math.round(trip.min)),t=m<60?`${m} min`:`${Math.floor(m/60)} h ${m%60} min`,foot=(d,p)=>d>90?`${dist(d)} on foot or by track at ${p.n}`:null,ft=[foot(trip.walkA,A),foot(trip.walkB,B)].filter(Boolean);
+    res.replaceChildren(...[el('p',{className:'sum'},trip.km<1?dist(trip.km*1000):`${trip.km.toFixed(trip.km<10?1:0)} km `,el('span',{textContent:` about ${t}`})),el('div',{className:'acts'},el('button',{className:'main',onclick:startDrive,html:icon('play',20)+'Drive this road'})),
+      el('ol',{className:'steps'},...trip.steps.filter(s=>s.len>25).map(s=>el('li',{},s.n,el('small',{textContent:dist(s.len)})))),ft.length&&el('p',{className:'note',textContent:'Not included: '+ft.join(', ')+'.'}),el('p',{className:'note',textContent:'Time is an estimate for a normal car. Landslides, snow and roadworks can close roads here, so ask locally before you set out.'})].filter(Boolean));snap('mid')};
+  draw()}
+$('go').onclick=()=>plan(sel,null);
+
+// ---------- drive
+let car=null;const SP=[1,3,10];$('hspeed').append(...SP.map(v=>el('button',{textContent:v+'×',onclick:()=>{driving.v=v;speed()}})));const speed=()=>[...$('hspeed').children].forEach((b,i)=>b.setAttribute('aria-pressed',SP[i]===driving.v));
+function startDrive(){car=car||Roads.jeep();S.add(car);driving={s:0,L:Roads.length(),v:3,on:true,t:0,yaw:null};document.body.classList.add('driving');$('hud').hidden=false;put('hplay','pause',24);speed();stop();oc.enabled=false;size();const p=Roads.at(0);cam.position.set(p.x,p.y+3,p.z+3);$('hplay').focus()}
+function endDrive(){const p=Roads.at(driving.s);driving=null;S.remove(car);document.body.classList.remove('driving');$('hud').hidden=true;$('tunnel').hidden=true;oc.enabled=true;oc.target.set(p.x,p.y,p.z);size();touch()}
+$('hend').onclick=endDrive;$('hplay').onclick=()=>{driving.on=!driving.on;if(driving.s>=driving.L)driving.s=0;put('hplay',driving.on?'pause':'play',24);$('hplay').setAttribute('aria-label',driving.on?'Pause':'Drive on')};
+const passing=p=>{let b=null;for(const q of PL){if(['peak','glacier','school'].includes(q.k))continue;const d=Math.hypot(q.p[0]-p.x,q.p[2]-p.z);if(d<(q.k==='town'?5:q.k==='village'?4:1)&&(!b||d<b.d))b={d,q}}return b?.q.n};
+function driveStep(dt){const D=driving,here=Roads.at(D.s),tun=here.e.flag===1;if(D.on)D.s=Math.min(D.L,D.s+dt*.14*D.v*(tun?14/D.v+1:1)*(here.e.cls===0?1.25:.8));if(D.s>=D.L&&D.on){D.on=false;put('hplay','play',24);toast('You have arrived at '+B.n)}
+  const p=Roads.at(D.s),q=Roads.at(D.s+.09),r=Roads.at(Math.max(0,D.s-.03));let y=Math.atan2(q.x-r.x,q.z-r.z);if(D.yaw==null)D.yaw=y;let d=((y-D.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;D.yaw+=d*Math.min(1,dt*2.6*Math.sqrt(D.v));
+  const g=p.y+.001;car.position.set(p.x,g,p.z);car.rotation.set(0,y+Math.PI,0);car.rotateX(Math.atan2(q.y-r.y,Math.hypot(q.x-r.x,q.z-r.z)||1));
+  const bx=p.x-Math.sin(D.yaw)*.30,bz=p.z-Math.cos(D.yaw)*.30,cy=Math.max(g+.125,ground(bx,bz)+.055),k=Math.min(1,dt*5);cam.position.x+=(bx-cam.position.x)*Math.min(1,dt*9);cam.position.z+=(bz-cam.position.z)*Math.min(1,dt*9);cam.position.y+=(cy-cam.position.y)*k;oc.target.set(p.x+Math.sin(D.yaw)*.5,g+.07,p.z+Math.cos(D.yaw)*.5);cam.lookAt(oc.target);
+  $('tunnel').hidden=!tun;if(tun){$('tunnel').firstChild.textContent='In the tunnel';$('tunnel').lastChild.textContent=dist(here.e.len)+' under the mountain'}
+  if((D.t+=dt)>.25){D.t=0;$('hroad').textContent=p.road;const n=passing(p);$('hnext').textContent=n?'near '+n:'';$('hleft').textContent=dist((D.L-D.s)*100)+' left';$('hprog').firstChild.style.width=D.s/D.L*100+'%'}touch()}
+
+// ---------- names on the picture: settlements as plain map names, everything else with its small sign
+let names=true,roads=true;$('tn').onclick=()=>{names=!names;$('tn').setAttribute('aria-pressed',names);touch()};$('tr').onclick=()=>{roads=!roads;$('tr').setAttribute('aria-pressed',roads);touch()};
+const BIG=new Set(['Rakaposhi','Ultar Sar','Distaghil Sar','Batura Sar','Khunjerab Pass','Attabad Lake','Shimshal','Passu','Misgar','Zoodkhun','Passu Cones','Batura Glacier','Hispar Glacier']),glyph={};for(const k in KIND){const im=new Image();im.onload=touch;im.src='data:image/svg+xml,'+encodeURIComponent(icon(k,36).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"').replace('currentColor','#fff').replace('"1.7"','"2"'));glyph[k]=im}
+let hits=[];const v3=new THREE.Vector3(),seen=(x,y,z)=>{const c=cam.position,n=26;for(let k=2;k<n;k++){const t=k/n,px=c.x+(x-c.x)*t,pz=c.z+(z-c.z)*t,py=c.y+(y-c.y)*t;if(ground(px,pz)>py)return false}return true};
+const labels=()=>{cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,w,h);hits=[];const sh=$('sheet').getBoundingClientRect(),L=[],ends=view==='plan'||driving?[A,B]:[];
+  for(const p of PL){const mine=p===sel||ends.includes(p);if(!mine&&(!names||cat&&group(p.k)!==cat))continue;const K=KIND[p.k],[x,y,z]=p.p,d=Math.hypot(x-cam.position.x,y-cam.position.y,z-cam.position.z);if(!mine&&d>K.far*(BIG.has(p.n)?6:cat?9:1))continue;const lift=p.k==='fort'?.24:driving?.1:Math.min(1.6,d*.03);v3.set(x,y+lift,z).project(cam);if(v3.z>1||Math.abs(v3.x)>1||Math.abs(v3.y)>1)continue;L.push({p,K,mine,lift,x:(v3.x*.5+.5)*w,y:(-v3.y*.5+.5)*h,s:(mine?-99:0)+K.r-(BIG.has(p.n)?2:0)+d/200})}
+  L.sort((a,b)=>a.s-b.s);const B_=[];cx.textBaseline='middle';cx.lineJoin='round';
+  for(const l of L){if(B_.length>(small?34:64))break;const p=l.p,town=p.k==='town',area_=town||p.k==='village'||p.k==='pasture',fs=l.mine?18:town?20:area_?16:15;cx.font=`${town||l.mine?700:600} ${fs}px Anek,Arial,sans-serif`;const t=p.n+(p.s?'  '+p.e.toLocaleString('en')+' m':''),ic=area_&&!l.mine?0:22,tw=cx.measureText(t).width,W_=tw+ic+(l.mine?22:6),H_=l.mine?34:24,x=l.x-(area_||l.mine?W_/2:11),y=l.y-H_-(area_&&!l.mine?0:l.mine?14:-12);
+    if(x<4||x+W_>w-4||y<4||y+H_>h-22)continue;if(!driving&&x<sh.right&&x+W_>sh.left&&y+H_>sh.top&&y<sh.bottom)continue;if(!driving&&x+W_>w-68&&y<290)continue;if(B_.some(b=>x<b[0]+b[2]+5&&x+W_+5>b[0]&&y<b[1]+b[3]+3&&y+H_+3>b[1]))continue;if(!l.mine&&!seen(p.p[0],p.p[1]+Math.max(l.lift,.3),p.p[2]))continue;B_.push([x,y,W_,H_]);hits.push([x,y,W_,H_,p]);
+    if(l.mine){cx.fillStyle='#f59a3c';cx.strokeStyle='#14262e';cx.lineWidth=2;cx.beginPath();cx.moveTo(l.x-7,y+H_-1);cx.lineTo(l.x,y+H_+11);cx.lineTo(l.x+7,y+H_-1);cx.fill();cx.beginPath();cx.roundRect(x,y,W_,H_,10);cx.fill();cx.fillStyle='#14262e';cx.beginPath();cx.roundRect(x+6,y+6,22,22,6);cx.fill();if(glyph[p.k].complete)cx.drawImage(glyph[p.k],x+9,y+9,16,16);cx.fillText(t,x+34,y+H_/2+2);continue}
+    if(ic){cx.fillStyle='#fff';cx.beginPath();cx.roundRect(x-1,y+1,22,22,7);cx.fill();cx.fillStyle=l.K.c;cx.beginPath();cx.roundRect(x+.5,y+2.5,19,19,5.5);cx.fill();if(glyph[p.k].complete)cx.drawImage(glyph[p.k],x+3,y+5,14,14)}
+    cx.strokeStyle='#0f1f26d9';cx.lineWidth=4;cx.strokeText(t,x+ic+3,y+H_/2+1.5);cx.fillStyle='#fff';cx.fillText(t,x+ic+3,y+H_/2+1.5)}};
+let dn;const cv=$('view'),hit=e=>hits.find(b=>e.clientX>=b[0]&&e.clientX<=b[0]+b[2]&&e.clientY>=b[1]&&e.clientY<=b[1]+b[3]);cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);cv.addEventListener('pointerup',e=>{if(!driving&&dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<6){const b=hit(e);if(b)open(b[4])}});cv.addEventListener('pointermove',e=>{if(!e.buttons)cv.style.cursor=hit(e)&&!driving?'pointer':'grab'});
+// phone panel: tap or drag the handle
+{const g=$('grip'),st=['low','mid','high'];let y0=null,moved;g.onpointerdown=e=>{y0=e.clientY;moved=0;g.setPointerCapture(e.pointerId)};g.onpointermove=e=>{if(y0!=null)moved=e.clientY-y0};g.onpointerup=()=>{const i=st.indexOf($('sheet').dataset.s||'mid');snap(st[Math.abs(moved)<12?(i===1?0:1):Math.max(0,Math.min(2,i+(moved<0?1:-1)))]);y0=null}}
+$('about').onclick=()=>{later(home);view='about';sel=null;show(el('h2',{textContent:'What is real here'}),...['Mountains, valleys and heights come from satellite measurements. Roads, rivers, glaciers, most houses and most places come from OpenStreetMap, made by volunteers.','Forts, pools, bridges and stairs were shaped by hand from photos. Hotels, schools and Jamatkhanas stand at their mapped position, but their look is a design, not a portrait.','Trees, shop fronts, house windows and ground colours are drawn. Most houses in Hyderabad are drawn too, because they are not mapped yet.','A few places have no exact position on any map. Their page says so.','Always check road conditions and opening times locally.'].map(t=>el('p',{className:'story',textContent:t})));snap('mid')};
+
+// ---------- picture loop
+oc.addEventListener('change',touch);let lastW=0,prev=performance.now();
+const step=now=>{const dt=Math.min(.1,(now-prev)/1000);prev=now;
+  if(fly){const u=Math.min(1,(now-fly.t0)/fly.ms),e=u<.5?4*u*u*u:1-(-2*u+2)**3/2;cam.position.lerpVectors(fly.a,fly.b,e);cam.position.y+=Math.sin(Math.PI*e)*fly.up;oc.target.lerpVectors(fly.c,fly.d,e);dirty=true;if(u===1)fly=null}
+  if(driving)driveStep(dt);else{oc.autoRotate=spin&&!fly;oc.autoRotateSpeed=1.6;oc.update(dt);const g=ground(cam.position.x,cam.position.z)+.06;if(cam.position.y<g){cam.position.y=g;cam.lookAt(oc.target);dirty=true}}
+  const up=cam.position.y-ground(cam.position.x,cam.position.z);if(!still&&!document.hidden&&now-lastW>(small?66:40)&&up<45){lastW=now;W.clock.value=now/1000%2000;dirty=true}
+  if(dirty){dirty=false;const d=driving?2.4:cam.position.distanceTo(oc.target),r=Math.max(2.5,Math.min(560,d*1.5));sky.position.copy(cam.position);S.fog.density=.0011/Math.max(1,cam.position.y/60);sun.target.position.copy(oc.target);sun.position.copy(oc.target).addScaledVector(dir,900);const c=sun.shadow.camera;c.left=-r;c.right=r;c.top=r;c.bottom=-r;c.near=10;c.far=1800;c.updateProjectionMatrix();sun.shadow.normalBias=r*.0012;Roads.showAll(roads&&!driving,d);Roads.lineWidth(driving?0:d<6?.6:1);
+    $('north').firstElementChild.style.transform=`rotate(${oc.getAzimuthalAngle()}rad)`;$('tilt').textContent=oc.getPolarAngle()>.3?'2D':'3D';$('tilt').setAttribute('aria-label',oc.getPolarAngle()>.3?'From above':'3D view');R.render(S,cam);labels()}requestAnimationFrame(step)};
+home();if(phone())$('sheet').dataset.s='mid';size();const s0=HOME();cam.position.set(...s0[0]);oc.target.set(...s0[1]);
+const start=location.hash.slice(1),first=bySlug[start];if(first)open(first);R.render(S,cam);document.fonts?.ready.then(touch);requestAnimationFrame(step);$('load').classList.add('off');setTimeout(()=>$('load').remove(),700);
+window.hz={near,look,byName,cam,oc,open,plan,startDrive,drive:v=>{driving.s=v*driving.L},set:a=>{stop();cam.position.set(...a[0]);oc.target.set(...a[1]);touch()}};
+
+// ---------- everything else follows while you already look around
+const[ho,ob,tb,rj]=await Promise.all(['houses','objects','trees','roads'].map(n=>get(`data/${n}.json`)));
+Roads.load(json(rj),S);roadsReady=true;touch();
+await W.buildHouses(await unpack(ho));await W.buildObjects(await unpack(ob));W.buildTrees(await unpack(tb));
+await Promise.all([...'VWMYLPABNK'].map(async k=>W.paintGround(k,await G(k))));
+
+const m=start.match(/^from=([^&]+)&to=(.+)$/);if(m&&bySlug[m[1]]&&bySlug[m[2]]&&view==='home')plan(bySlug[m[1]],bySlug[m[2]]);hz.ready=true};
+
+main().catch(e=>{console.error(e);$('lt').textContent='The 3D map could not start. '+(e?.message||e);$('load').classList.remove('off')});
