@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {expect,get,json,unpack} from './data.js?v=02c9025151';
-import * as W from './world.js?v=02c9025151';
-import * as Roads from './roads.js?v=02c9025151';
-import {KIND,MENU,group,icon} from './kinds.js?v=02c9025151';
-import {look,near,setForts,WHOLE,HOME} from './look.js?v=02c9025151';
-import {STORY,START} from './stories.js?v=02c9025151';
-import {SKY} from './skyline.js?v=02c9025151';
+import {expect,get,json,unpack} from './data.js?v=cb453cd613';
+import * as W from './world.js?v=cb453cd613';
+import * as Roads from './roads.js?v=cb453cd613';
+import {KIND,MENU,group,icon} from './kinds.js?v=cb453cd613';
+import {look,near,setForts,WHOLE,HOME} from './look.js?v=cb453cd613';
+import {STORY,START} from './stories.js?v=cb453cd613';
+import {SKY} from './skyline.js?v=cb453cd613';
 const $=i=>document.getElementById(i),phone=()=>innerWidth<=760,small=matchMedia('(max-width:760px),(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('l0').setAttribute('d',SKY);$('l1').setAttribute('d',SKY);
 const put=(id,k,s)=>$(id).innerHTML=icon(k,s);put('findicon','search');put('go','route',24);put('back','back');put('zin','plus');put('zout','minus');put('tn','tag');put('tc','check',24);put('tr','road');put('hplay','pause',24);
@@ -139,7 +139,7 @@ const follow=()=>{const t=oc.target;if(Math.abs(t.x-lx)+Math.abs(t.z-lz)<1e-5)re
 // ---------- picture loop
 oc.addEventListener('change',touch);let lastW=0,prev=performance.now();
 const step=now=>{const dt=Math.min(.1,(now-prev)/1000);prev=now;
-  if(fly){const u=Math.min(1,(now-fly.t0)/fly.ms),e=u<.5?4*u*u*u:1-(-2*u+2)**3/2;cam.position.lerpVectors(fly.a,fly.b,e);cam.position.y+=Math.sin(Math.PI*e)*fly.up;oc.target.lerpVectors(fly.c,fly.d,e);dirty=true;if(u===1)lx=oc.target.x;lz=oc.target.z;fly=null}
+  if(fly){const u=Math.min(1,(now-fly.t0)/fly.ms),e=u<.5?4*u*u*u:1-(-2*u+2)**3/2;cam.position.lerpVectors(fly.a,fly.b,e);cam.position.y+=Math.sin(Math.PI*e)*fly.up;oc.target.lerpVectors(fly.c,fly.d,e);dirty=true;if(u===1){lx=oc.target.x;lz=oc.target.z;fly=null}}
   if(driving)driveStep(dt);else{oc.autoRotate=spin&&!fly;oc.autoRotateSpeed=1.6;oc.update(dt);if(!fly)follow();const g=ground(cam.position.x,cam.position.z)+.06;if(cam.position.y<g){cam.position.y=g;cam.lookAt(oc.target);dirty=true}}
   const up=cam.position.y-ground(cam.position.x,cam.position.z);if(!still&&!document.hidden&&now-lastW>(small?66:40)&&up<45){lastW=now;W.clock.value=now/1000%2000;dirty=true}
   if(dirty){dirty=false;const d=driving?2.4:cam.position.distanceTo(oc.target),r=Math.max(2.5,Math.min(560,d*1.5));sky.position.copy(cam.position);S.fog.density=.0011/Math.max(1,cam.position.y/60);sun.target.position.copy(oc.target);sun.position.copy(oc.target).addScaledVector(dir,900);const c=sun.shadow.camera;c.left=-r;c.right=r;c.top=r;c.bottom=-r;c.near=10;c.far=1800;c.updateProjectionMatrix();sun.shadow.normalBias=r*.0012;Roads.showAll(roads&&!driving,d);Roads.lineWidth(driving?0:d<6?.6:1);
