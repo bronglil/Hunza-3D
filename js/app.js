@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {expect,get,json,unpack} from './data.js';
-import * as W from './world.js';
-import * as Roads from './roads.js';
-import {KIND,MENU,group,icon} from './kinds.js';
-import {look,near,setForts,WHOLE,HOME} from './look.js';
-import {STORY,START} from './stories.js';
-import {SKY} from './skyline.js';
+import {expect,get,json,unpack} from './data.js?v=d21ae88175';
+import * as W from './world.js?v=d21ae88175';
+import * as Roads from './roads.js?v=d21ae88175';
+import {KIND,MENU,group,icon} from './kinds.js?v=d21ae88175';
+import {look,near,setForts,WHOLE,HOME} from './look.js?v=d21ae88175';
+import {STORY,START} from './stories.js?v=d21ae88175';
+import {SKY} from './skyline.js?v=d21ae88175';
 const $=i=>document.getElementById(i),phone=()=>innerWidth<=760,small=matchMedia('(max-width:760px),(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('l0').setAttribute('d',SKY);$('l1').setAttribute('d',SKY);
 const put=(id,k,s)=>$(id).innerHTML=icon(k,s);put('findicon','search');put('go','route',24);put('back','back');put('zin','plus');put('zout','minus');put('tn','tag');put('tr','road');put('hplay','pause',24);
@@ -123,8 +123,8 @@ const step=now=>{const dt=Math.min(.1,(now-prev)/1000);prev=now;
   const up=cam.position.y-ground(cam.position.x,cam.position.z);if(!still&&!document.hidden&&now-lastW>(small?66:40)&&up<45){lastW=now;W.clock.value=now/1000%2000;dirty=true}
   if(dirty){dirty=false;const d=driving?2.4:cam.position.distanceTo(oc.target),r=Math.max(2.5,Math.min(560,d*1.5));sky.position.copy(cam.position);S.fog.density=.0011/Math.max(1,cam.position.y/60);sun.target.position.copy(oc.target);sun.position.copy(oc.target).addScaledVector(dir,900);const c=sun.shadow.camera;c.left=-r;c.right=r;c.top=r;c.bottom=-r;c.near=10;c.far=1800;c.updateProjectionMatrix();sun.shadow.normalBias=r*.0012;Roads.showAll(roads&&!driving,d);Roads.lineWidth(driving?0:d<6?.6:1);
     $('north').firstElementChild.style.transform=`rotate(${oc.getAzimuthalAngle()}rad)`;$('tilt').textContent=oc.getPolarAngle()>.3?'2D':'3D';$('tilt').setAttribute('aria-label',oc.getPolarAngle()>.3?'From above':'3D view');R.render(S,cam);labels()}requestAnimationFrame(step)};
-home();if(phone())$('sheet').dataset.s='mid';size();const s0=HOME();cam.position.set(...s0[0]);oc.target.set(...s0[1]);
-const start=location.hash.slice(1),first=bySlug[start];if(first)open(first);R.render(S,cam);document.fonts?.ready.then(touch);requestAnimationFrame(step);$('load').classList.add('off');setTimeout(()=>$('load').remove(),700);
+const start=decodeURIComponent(location.hash.slice(1));home();if(phone())$('sheet').dataset.s='mid';size();const s0=HOME();cam.position.set(...s0[0]);oc.target.set(...s0[1]);
+const first=bySlug[start];if(first)open(first);R.render(S,cam);document.fonts?.ready.then(touch);requestAnimationFrame(step);$('load').classList.add('off');setTimeout(()=>$('load').remove(),700);
 window.hz={near,look,byName,cam,oc,open,plan,startDrive,drive:v=>{driving.s=v*driving.L},set:a=>{stop();cam.position.set(...a[0]);oc.target.set(...a[1]);touch()}};
 
 // ---------- everything else follows while you already look around

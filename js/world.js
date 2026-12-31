@@ -1,5 +1,6 @@
 // The 3D world: ground, houses, forts, bridges, water and trees, built from the packed data files.
 import * as THREE from 'three';
+import {VERSION} from './version.js?v=d21ae88175';
 
 export let M,S,R;let small,touch,paint;
 const P={},land={},pic={},clock={value:0};
@@ -32,12 +33,12 @@ for(const [n,k] of [...M.keys].entries()){
   const A=(i,j)=>[X(j*p.s),p.q[i*p.w+j],Z(i*p.s)];edge(k=>A(0,k),p.w,[0,0,-1]);edge(k=>A(p.h-1,k),p.w,[0,0,1]);edge(k=>A(k,0),p.h,[-1,0,0]);edge(k=>A(k,p.w-1),p.h,[1,0,0]);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setIndex(ix);S.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:'#4a4037',side:THREE.DoubleSide})))}
 }
-export const ground=(x,z)=>{const j=(x-M.X0)/M.dx,i=(z-M.Z0)/M.dy;for(const k of 'ABNKLPHCGVWMYD'){const p=P[k],u=(i-p.i0)/p.s,v=(j-p.j0)/p.s;if(u<0||v<0||u>=p.h-1||v>=p.w-1)continue;const a=Math.floor(u),b=Math.floor(v),fu=u-a,fv=v-b,o=a*p.w+b;return (p.q[o]*(1-fv)+p.q[o+1]*fv)*(1-fu)+(p.q[o+p.w]*(1-fv)+p.q[o+p.w+1]*fv)*fu}return 15};
+export const ground=(x,z)=>{const j=(x-M.X0)/M.dx,i=(z-M.Z0)/M.dy;for(const k of 'ABNKLPHCGVWMYD'){const p=P[k],u=(i-p.i0)/p.s,v=(j-p.j0)/p.s;if(u<0||v<0||u>=p.h-1||v>=p.w-1)continue;const a=Math.floor(u),b=Math.floor(v),fu=u-a,fv=v-b,o=a*p.w+b,q=p.q,A=q[o],B=q[o+1],C=q[o+p.w],D=q[o+p.w+1];return (a+b)%2?(fu+fv<=1?A+fv*(B-A)+fu*(C-A):D+(1-fv)*(C-D)+(1-fu)*(B-D)):(fu>=fv?A+fu*(C-A)+fv*(D-C):A+fv*(B-A)+fu*(D-B))}return 15};
 
 export async function buildHouses(ho){
 // ---------- houses, from the outline of every building
 paint=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9});
-{ const ft=new THREE.TextureLoader().load('data/m_facade.jpg',touch);ft.flipY=false;ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.colorSpace=THREE.SRGBColorSpace;ft.anisotropy=8;const uv=[],n=M.nh,y=new Float32Array(ho,0,n*2),r=new Float32Array(ho,n*8,M.nr*2),c=new Uint8Array(ho,n*8+M.nr*8,n),cw=new Uint8Array(ho,n*9+M.nr*8,n*2),v=[],N=[],C=[],ix=[];let q=0;
+{ const ft=new THREE.TextureLoader().load('data/m_facade.jpg?v='+VERSION,touch);ft.flipY=false;ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.colorSpace=THREE.SRGBColorSpace;ft.anisotropy=8;const uv=[],n=M.nh,y=new Float32Array(ho,0,n*2),r=new Float32Array(ho,n*8,M.nr*2),c=new Uint8Array(ho,n*8+M.nr*8,n),cw=new Uint8Array(ho,n*9+M.nr*8,n*2),v=[],N=[],C=[],ix=[];let q=0;
   for(let b=0;b<n;b++){let g=[];for(let k=0;k<c[b];k++,q++)g.push(new THREE.Vector2(r[q*2],r[q*2+1]));if(THREE.ShapeUtils.area(g)<0)g.reverse();const y0=y[b*2],y1=y[b*2+1],w=M.pal[cw[b*2]],f=M.pal[cw[b*2+1]];
     g.forEach((a,k)=>{const d=g[(k+1)%g.length],o=v.length/3,L=Math.hypot(d.x-a.x,d.y-a.y)||1,nx=(d.y-a.y)/L,nz=-(d.x-a.x)/L;v.push(a.x,y0,a.y,a.x,y1,a.y,d.x,y1,d.y,d.x,y0,d.y);const nb=Math.round(L/.036),fv=(y1-y0)/.034;if(nb>0)uv.push(0,fv,0,0,nb,0,nb,fv);else for(let t=0;t<4;t++)uv.push(.02,.02);for(let t=0;t<4;t++){N.push(nx,0,nz);C.push(...w)}ix.push(o,o+1,o+2,o,o+2,o+3)});
     const o=v.length/3;for(const a of g){v.push(a.x,y1,a.y);N.push(0,1,0);C.push(...f);uv.push(.02,.02)}for(const t of THREE.ShapeUtils.triangulateShape(g,[]))ix.push(o+t[0],o+t[2],o+t[1])}
@@ -47,7 +48,7 @@ touch()}
 
 export async function buildObjects(ob){let cnt=0;
 // ---------- forts, bazaars, bridges, highway line
-for(const m of M.mats){const t=new THREE.TextureLoader().load('data/m_'+m+'.jpg',touch);t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;pic[m]=new THREE.MeshStandardMaterial({map:t,vertexColors:true,roughness:m==='steel'||m==='glass'?.45:.92,metalness:m==='steel'?.6:0})}
+for(const m of M.mats){const t=new THREE.TextureLoader().load('data/m_'+m+'.jpg?v='+VERSION,touch);t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;pic[m]=new THREE.MeshStandardMaterial({map:t,vertexColors:true,roughness:m==='steel'||m==='glass'?.45:.92,metalness:m==='steel'?.6:0})}
 // moving water: small waves run down the valley, white water where the river is steep
 const wet=(m,flow,deep,light)=>{const w=new THREE.MeshStandardMaterial({color:deep,roughness:.16,metalness:.05,transparent:true,opacity:flow?.93:.96,vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});w.onBeforeCompile=s=>{s.uniforms.tm=clock;s.uniforms.lc={value:new THREE.Color(light)};
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 flowuv;varying vec2 fu;varying vec3 wp;varying float fo;').replace('#include <begin_vertex>','#include <begin_vertex>\nfu=flowuv;wp=position;fo=color.r;').replace('#include <color_vertex>','vColor=vec3(1.);');

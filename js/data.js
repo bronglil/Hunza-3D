@@ -1,3 +1,4 @@
+import {VERSION} from './version.js?v=d21ae88175';
 // Loading: the files needed for the first view come first, the rest follows in the background.
 let got=0,total=1,onStep=()=>{};
 export const expect=(bytes,fn)=>{got=0;total=bytes;onStep=fn};
@@ -5,7 +6,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // mountain networks drop: every file gets several tries before we give up
 export async function get(file,tries=6){
   for(let t=1;;t++){let n=0;try{
-    const r=await fetch(file);if(!r.ok)throw new Error('HTTP '+r.status);
+    const r=await fetch(file+'?v='+VERSION);if(!r.ok)throw new Error('HTTP '+r.status);
     const rd=r.body.getReader(),parts=[];
     for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;got+=value.length;onStep(Math.min(1,got/total),got)}
     const o=new Uint8Array(n);let k=0;for(const v of parts){o.set(v,k);k+=v.length}return o.buffer}
