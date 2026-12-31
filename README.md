@@ -2,7 +2,7 @@
 
 An interactive 3D map of Hunza and Nagar in Gilgit-Baltistan, Pakistan. Live at https://hunzavalley.vercel.app
 
-- **Find** 783 places: villages, forts, hotels, restaurants, Jamatkhanas, schools, hospitals, fuel, peaks, glaciers and more
+- **Find** 782 places: villages, forts, hotels, restaurants, Jamatkhanas, schools, hospitals, fuel, peaks, glaciers and more
 - **Directions** on 1,059 km of real, connected roads, with distance and estimated time
 - **Drive** the route on screen, over the bridges and through the Attabad tunnels
 - Share a place (`/#baltit-fort`) or a route (`/#from=aliabad&to=passu`)
@@ -37,3 +37,7 @@ Heights, roads, rivers, lakes, glacier outlines, most house outlines and most pl
 - Heights: Copernicus DEM GLO-30. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - Places, houses, roads, rivers, lakes, glaciers: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The files in `data/` derived from it are available under the same licence.
 - Fonts: Anek Latin and Noto Nastaliq Urdu, SIL Open Font License. 3D: three.js, MIT.
+
+## Building outlines
+
+Houses that OpenStreetMap does not have come from [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints), licence CDLA Permissive 2.0.

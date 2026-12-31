@@ -5,7 +5,7 @@ import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
 import {Line2} from 'three/addons/lines/Line2.js';
 import {LineGeometry} from 'three/addons/lines/LineGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
-import {toWorld} from './world.js?v=cb453cd613';
+import {toWorld} from './world.js?v=8fde0d2715';
 const KMH=[45,40,28,22,18,15,10],TYPE=['Highway','Main road','Link road','Link road','Village road','Village road','Track'];
 export const signs=[];let near=()=>'';export const setNear=f=>near=f;const unnamed=e=>{if(e.nn)return e.nn;const m=e.p[e.p.length>>1],p=near(m[0],m[1]);return e.nn=TYPE[e.cls]+(p?', '+p:'')};
 let E=[],names=[],adj=[],kkhLine,linkLine,routeLine,routeEdge;const mats=[];
@@ -50,10 +50,29 @@ export function draw(r,scene){clear(scene);const pts=[];track=[];let s=0;for(con
 export function clear(scene){for(const m of[routeLine,routeEdge])if(m){scene.remove(m);m.geometry.dispose()}routeLine=routeEdge=null;track=null}
 export const lineWidth=k=>{if(routeLine){routeLine.material.linewidth=5.5*k;routeEdge.material.linewidth=9*k;routeLine.visible=routeEdge.visible=k>.05}};
 export const bounds=()=>{const b=new THREE.Box3();track.forEach(t=>b.expandByPoint(new THREE.Vector3(...t.p)));return b};
+// tunnels on the route: a lit tube with road, lines and lamps, from portal to portal
+export const tubes=[];
+export function buildTubes(scene){dropTubes(scene);let run=null,b4=0;const R=[];for(const t of track){if(t.l.e.flag===1){if(!run)R.push(run=[b4,t.s]);run[1]=t.s}else run=null;b4=t.s}
+  for(const [s0,s1] of R){if(s1-s0<.3)continue;const n=Math.max(4,Math.round((s1-s0)/.06)),v=[],c=[],ix=[],A=[[-.052,-.002],[-.052,.026]];for(let k=0;k<=12;k++){const a=Math.PI*(1-k/12);A.push([Math.cos(a)*.052,.03+Math.sin(a)*.046])}A.push([.052,.026],[.052,-.002]);const m=A.length;
+    const strip=(u0,u1,y,col,on)=>{for(let i=0;i<n;i++){if(on&&!on(i))continue;const o=v.length/3;for(const j of[i,i+1]){const q=F[j];for(const u of[u0,u1]){v.push(q.x+q.nx*u,q.y+y,q.z+q.nz*u);const g=.55+.45*lamp(j);c.push(col[0]*g,col[1]*g,col[2]*g)}}ix.push(o,o+1,o+2,o+1,o+3,o+2)}},lamp=j=>Math.pow(.5+.5*Math.cos(j*Math.PI*2/6),2),F=[];
+    for(let i=0;i<=n;i++){const s=s0+(s1-s0)*i/n,p=at(s),a=at(s-.05),b=at(s+.05),L=Math.hypot(b.x-a.x,b.z-a.z)||1;F.push({x:p.x,y:p.y,z:p.z,nx:-(b.z-a.z)/L,nz:(b.x-a.x)/L})}
+    F.forEach((q,i)=>A.forEach(([u,y],k)=>{v.push(q.x+q.nx*u,q.y+y,q.z+q.nz*u);const h=k/(m-1),top=Math.sin(Math.PI*h),g=(.30+.34*top)*(.62+.5*lamp(i)),t=k<2||k>m-3?.8:1;c.push(1.02*g*t,.90*g*t,.70*g*t)}));for(let i=0;i<n;i++)for(let k=0;k<m-1;k++){const a=i*m+k;ix.push(a,a+m,a+1,a+1,a+m,a+m+1)}
+    strip(-.052,.052,.0002,[.13,.13,.135]);for(const u of[-.036,.036])strip(u-.0009,u+.0009,.0008,[.72,.48,.10]);strip(-.0009,.0009,.0008,[.72,.72,.70],i=>i%3===0);strip(-.007,.007,.0752,[1.7,1.6,1.35],i=>i%6===0);
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.setIndex(ix);const o=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,fog:false}));o.frustumCulled=false;o.visible=false;scene.add(o);tubes.push({s0,s1,o})}}
+export function dropTubes(scene){for(const t of tubes){scene.remove(t.o);t.o.geometry.dispose()}tubes.length=0}
 export const length=()=>track?track[track.length-1].s:0;
 let last=0;
 export function at(s){const T=track,n=T.length;s=Math.max(0,Math.min(T[n-1].s,s));if(!(last<n-1&&T[last].s<=s))last=0;while(last<n-2&&T[last+1].s<s)last++;const a=T[last],b=T[last+1],u=(s-a.s)/((b.s-a.s)||1);return{x:a.p[0]+(b.p[0]-a.p[0])*u,y:a.p[1]+(b.p[1]-a.p[1])*u,z:a.p[2]+(b.p[2]-a.p[2])*u,e:b.l.e,road:b.l.e.name||unnamed(b.l.e)}}
-// a small red jeep, the usual taxi of the valley
-export function jeep(){const g=new THREE.Group(),b=(w,h,d,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:.5}));m.position.set(x,y,z);m.castShadow=true;g.add(m)};
-  b(.019,.007,.042,0,.0085,0,'#c8321f');b(.0175,.0075,.022,0,.0155,.004,'#e9eef0');b(.018,.004,.0215,0,.0155,.0042,'#1c2b33');b(.0165,.0012,.021,0,.0198,.004,'#c8321f');for(const x of[-.0095,.0095])for(const z of[-.013,.013]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.0042,.0042,.004,12),new THREE.MeshStandardMaterial({color:'#15191b'}));w.rotation.z=Math.PI/2;w.position.set(x,.0042,z);g.add(w)}
-  for(const x of[-.0065,.0065])b(.003,.002,.001,x,.0095,-.0212,'#fff6d8');return g}
+// a red off-roader, the usual car on these roads. One unit is 100 m, the nose looks to -z
+export function jeep(){const g=new THREE.Group(),M=(c,r=.45,m=.25,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o}),red=M('#a3241a',.35,.35),dk=M('#15191b',.8,0),gl=M('#1b2a33',.12,.5),st=M('#b9bec0',.35,.7);
+  const add=(geo,mat,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o},box=(w,h,d,m,x,y,z)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z);
+  const side=(pts,w,mat,bev)=>{const s=new THREE.Shape();pts.forEach((p,k)=>k?s.lineTo(...p):s.moveTo(...p));const e=new THREE.ExtrudeGeometry(s,{depth:w-2*bev,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:2,steps:1});e.translate(0,0,-(w-2*bev)/2);e.rotateY(Math.PI/2);return add(e,mat)};
+  // side view: first number runs from tail (-) to nose (+)
+  const arc=(x,r)=>[1,.8,.5,.0,-.5,-.8,-1].map(k=>[x-k*r,.0046+Math.sqrt(1-k*k)*r]);side([[-.0225,.0052],...arc(-.0135,.0053),...arc(.0140,.0053),[.0225,.0056],[.0227,.0105],[.0215,.0122],[.0080,.0130],[-.0226,.0128]],.0186,red,.0006);
+  side([[-.0222,.0128],[.0082,.0128],[.0042,.0186],[-.0212,.0188]],.0168,gl,.0006);side([[-.0216,.0184],[.0040,.0184],[.0034,.0194],[-.0210,.0195]],.0166,red,.0005);
+  for(const x of[-.0082,.0082]){for(const z of[.0218,.0118,.0022])box(.0008,.0060,.0012,red,x,.0157,z);box(.0006,.0008,.0220,dk,x*.9,.0202,.0085)}
+  box(.0190,.0022,.0016,dk,0,.0066,.0233);box(.0190,.0022,.0016,dk,0,.0068,-.0236);box(.0120,.0030,.0005,dk,0,.0104,-.0233);
+  for(const x of[-.0079,.0079]){box(.0016,.0034,.0005,M('#c01812',.3,0,{emissive:'#7a0a06'}),x,.0104,.0233);box(.0026,.0022,.0005,M('#fff3cf',.2,0,{emissive:'#8a7f60'}),x,.0104,-.0233);box(.0022,.0014,.0008,dk,x*1.32,.0143,-.0066)}
+  box(.0050,.0014,.0004,M('#e9e6d8',.6,0),.0045,.0092,.0235);const sp=add(new THREE.CylinderGeometry(.0040,.0040,.0022,20),dk,-.0012,.0122,.0244);sp.rotation.x=Math.PI/2;const sc=add(new THREE.CylinderGeometry(.0024,.0024,.0024,16),st,-.0012,.0122,.0245);sc.rotation.x=Math.PI/2;
+  for(const x of[-.0083,.0083])for(const z of[.0135,-.0140]){const w=add(new THREE.CylinderGeometry(.0044,.0044,.0028,22),dk,x,.0044,z);w.rotation.z=Math.PI/2;const h=add(new THREE.CylinderGeometry(.0023,.0023,.0030,14),st,x,.0044,z);h.rotation.z=Math.PI/2}
+  return g}

@@ -5,7 +5,7 @@
 <meta property="og:title" content="Hunza Valley in 3D"><meta property="og:description" content="Find a place, get directions, and drive the road in 3D."><meta property="og:image" content="https://hunzavalley.vercel.app/img/cover.jpg"><meta name="theme-color" content="#14262e">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/anek.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=cb453cd613">
+<link rel="stylesheet" href="css/site.css?v=8fde0d2715">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
 <canvas id="view" tabindex="0" aria-label="3D map of Hunza. Drag to move, right-drag to turn, scroll to zoom, or use the search to go to a place."></canvas><canvas id="names" aria-hidden="true"></canvas>
@@ -33,11 +33,13 @@
   <div id="hprog"><i></i></div>
   <div id="hctl"><button id="hplay" class="ib accent" aria-label="Pause"></button><span id="hspeed" role="group" aria-label="Speed"></span><span id="hleft"></span><button id="hend" class="txt">End drive</button></div>
 </section>
-<div id="tunnel" hidden><b></b><span></span></div>
+<section id="tbar" aria-label="Flight" hidden><span id="tstep"></span><button id="tnext" class="ib accent txt2">Next place</button><button id="tend" class="txt">End flight</button></section>
+<div id="sign" role="status"></div>
+<div id="tunnel" hidden></div>
 <div id="toast" role="status"></div>
-<footer id="credit">Heights © DLR and Airbus, Copernicus. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. <button id="about" class="link">What is real here?</button></footer>
+<footer id="credit">Heights © DLR and Airbus, Copernicus. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, houses also Microsoft. <button id="about" class="link">What is real here?</button></footer>
 
 <div id="load"><svg viewBox="0 0 1000 260" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="lc"><rect id="lr" width="0" height="260"/></clipPath></defs><path id="l0"/><path id="l1" clip-path="url(#lc)"/></svg><div><h1>Hunza Valley</h1><p id="lt" role="status">Loading the mountains</p></div></div>
 <noscript>This 3D map needs JavaScript.</noscript>
-<script type="module" src="js/app.js?v=cb453cd613"></script>
+<script type="module" src="js/app.js?v=8fde0d2715"></script>
 </body></html>
