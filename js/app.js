@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {expect,get,json,unpack} from './data.js?v=769b2e8073';
-import * as W from './world.js?v=769b2e8073';
-import * as Roads from './roads.js?v=769b2e8073';
-import {KIND,MENU,group,icon} from './kinds.js?v=769b2e8073';
-import {look,near,setForts,WHOLE,HOME} from './look.js?v=769b2e8073';
-import {STORY,START} from './stories.js?v=769b2e8073';
-import {SKY} from './skyline.js?v=769b2e8073';
+import {expect,get,json,unpack} from './data.js?v=e6c9f46843';
+import * as W from './world.js?v=e6c9f46843';
+import * as Roads from './roads.js?v=e6c9f46843';
+import {KIND,MENU,group,icon} from './kinds.js?v=e6c9f46843';
+import {look,near,setForts,WHOLE,HOME} from './look.js?v=e6c9f46843';
+import {STORY,START} from './stories.js?v=e6c9f46843';
+import {SKY} from './skyline.js?v=e6c9f46843';
 const $=i=>document.getElementById(i),phone=()=>innerWidth<=760,small=matchMedia('(max-width:760px),(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('l0').setAttribute('d',SKY);$('l1').setAttribute('d',SKY);
 const put=(id,k,s)=>$(id).innerHTML=icon(k,s);put('findicon','search');put('go','route',24);put('back','back');put('zin','plus');put('zout','minus');put('tn','tag');put('tc','check',24);put('tr','road');put('hplay','pause',24);
@@ -15,7 +15,7 @@ const main=async()=>{
 const dirS=small?'data/s_':'data/',G=k=>get(dirS+k+'.webp');
 expect(small?4.9e6:11.3e6,(f,b)=>{$('lr').setAttribute('width',f*1000);$('lt').textContent=`Loading the mountains, ${(b/1e6).toFixed(0)} MB`});
 const[mb,pb,h0,...pic]=await Promise.all([get('data/meta.json'),get('data/places.json'),get('data/height.json'),...[...'DCGH'].map(G)]);
-expect(1,()=>{});const M=json(mb),PL=json(pb);setForts(M.forts);for(const p of PL)if(p.u)p.u=p.u.split(' - ')[0];
+expect(1,()=>{});const M=json(mb),PL=json(pb);setForts(M.forts);for(const p of PL){if(p.u)p.u=p.u.split(' - ')[0];if(/^(Chumarkhan|Dagaan Das)$/.test(p.v||''))delete p.v}
 const R=new THREE.WebGLRenderer({canvas:$('view'),antialias:true,logarithmicDepthBuffer:true,powerPreference:'high-performance'});
 R.setPixelRatio(Math.min(devicePixelRatio,small?1.5:2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=!small;R.shadowMap.type=THREE.PCFSoftShadowMap;
 let dirty=true;const touch=()=>{dirty=true};

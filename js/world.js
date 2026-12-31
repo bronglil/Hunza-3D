@@ -1,6 +1,6 @@
 // The 3D world: ground, houses, forts, bridges, water and trees, built from the packed data files.
 import * as THREE from 'three';
-import {VERSION} from './version.js?v=769b2e8073';
+import {VERSION} from './version.js?v=e6c9f46843';
 
 export let M,S,R;let small,touch,paint;
 const P={},land={},pic={},clock={value:0};
