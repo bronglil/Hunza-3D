@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {expect,get,json,unpack} from './data.js?v=8fde0d2715';
-import * as W from './world.js?v=8fde0d2715';
-import * as Roads from './roads.js?v=8fde0d2715';
-import {KIND,MENU,group,icon} from './kinds.js?v=8fde0d2715';
-import {look,near,setForts,WHOLE,HOME} from './look.js?v=8fde0d2715';
-import {STORY,START} from './stories.js?v=8fde0d2715';
-import {SKY} from './skyline.js?v=8fde0d2715';
+import {expect,get,json,unpack} from './data.js?v=896f39ef0b';
+import * as W from './world.js?v=896f39ef0b';
+import * as Roads from './roads.js?v=896f39ef0b';
+import {KIND,MENU,group,icon} from './kinds.js?v=896f39ef0b';
+import {look,near,setForts,WHOLE,HOME} from './look.js?v=896f39ef0b';
+import {STORY,START} from './stories.js?v=896f39ef0b';
+import {SKY} from './skyline.js?v=896f39ef0b';
 const $=i=>document.getElementById(i),phone=()=>innerWidth<=760,small=matchMedia('(max-width:760px),(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('l0').setAttribute('d',SKY);$('l1').setAttribute('d',SKY);
 const put=(id,k,s)=>$(id).innerHTML=icon(k,s);put('findicon','search');put('go','route',24);put('back','back');put('zin','plus');put('zout','minus');put('tn','tag');put('tc','check',24);put('tr','road');put('hplay','pause',24);
@@ -38,7 +38,7 @@ const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTim
 
 // ---------- panel
 const slug=n=>n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),byName=n=>PL.find(p=>p.n===n),bySlug=Object.fromEntries(PL.map(p=>[slug(p.n),p]));
-const el=(t,a={},...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(a))k==='html'?e.innerHTML=v:k.startsWith('on')?e[k]=v:k in e&&k!=='style'?e[k]=v:e.setAttribute(k,v);e.append(...c.filter(x=>x!=null));return e};
+const el=(t,a={},...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(a))k==='html'?e.innerHTML=v:k.startsWith('on')?e[k]=v:k in e&&k!=='style'?e[k]=v:e.setAttribute(k,v);e.append(...c.filter(x=>x!=null&&x!==false));return e};
 const dot=k=>el('span',{className:'dot',style:`--c:${KIND[k].c}`,html:icon(k,19)}),dist=m=>m<950?`${Math.round(m/10)*10} m`:`${(m/1000).toFixed(m<9950?1:0)} km`;
 const area=p=>p.v&&!p.n.includes(p.v)?p.v:p.g==='Nagar'?'Nagar':'Hunza',body=$('body');
 let sel=null,cat='',view='home',past=[],roadsReady=false;const show=(...c)=>{body.replaceChildren(...c.flat().filter(Boolean));body.scrollTop=0};
