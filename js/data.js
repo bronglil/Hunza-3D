@@ -1,4 +1,4 @@
-import {VERSION} from './version.js?v=34d40de027';
+import {VERSION} from './version.js?v=8c8c5dab92';
 // Loading: the files needed for the first view come first, the rest follows in the background.
 let got=0,total=1,onStep=()=>{};
 export const expect=(bytes,fn)=>{got=0;total=bytes;onStep=fn};
