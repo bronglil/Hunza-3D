@@ -246,7 +246,7 @@
 {"n": "Passu Glacier", "u": "", "k": "glacier", "g": "Hunza", "e": 4105, "s": false, "la": 36.47236, "lo": 74.74958, "p": [-179.222, 41.07, 47.48]},
 {"n": "Borith Lake", "u": "", "k": "lake", "g": "Hunza", "e": 2649, "s": false, "la": 36.43074, "lo": 74.86241, "p": [-78.256, 26.489, 93.674]},
 {"n": "North Oprang Glacier", "u": "", "k": "glacier", "g": "Hunza", "e": 5105, "s": false, "la": 36.74764, "lo": 75.55986, "p": [545.86, 51.141, -258.053]},
-{"n": "Attabad Lake", "u": "", "k": "lake", "g": "Hunza", "e": 3044, "s": false, "la": 36.34599, "lo": 74.84858, "p": [-90.632, 30.366, 187.738]},
+{"n": "Attabad Lake", "u": "", "k": "lake", "g": "Hunza", "e": 2433, "s": false, "la": 36.3451, "lo": 74.8657, "p": [-75.312, 24.334, 188.726]},
 {"n": "Southwest Oprang Glacier", "u": "", "k": "glacier", "g": "Hunza", "e": 5156, "s": false, "la": 36.65958, "lo": 75.59236, "p": [574.942, 51.559, -160.315]},
 {"n": "Karambar Glacier", "u": "کرمبر گلیشیر", "k": "glacier", "g": "Hunza", "e": 3638, "s": false, "la": 36.62292, "lo": 74.18458, "p": [-684.814, 37.05, -119.626]},
 {"n": "Passu Lake", "u": "", "k": "lake", "g": "Hunza", "e": 2566, "s": false, "la": 36.45714, "lo": 74.87997, "p": [-62.542, 25.656, 64.373]},

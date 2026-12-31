@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {expect,get,json,unpack} from './data.js?v=92d89c2922';
-import * as W from './world.js?v=92d89c2922';
-import * as Roads from './roads.js?v=92d89c2922';
-import {KIND,MENU,group,icon} from './kinds.js?v=92d89c2922';
-import {look,near,setForts,WHOLE,HOME} from './look.js?v=92d89c2922';
-import {STORY,START} from './stories.js?v=92d89c2922';
-import {SKY} from './skyline.js?v=92d89c2922';
+import {expect,get,json,unpack} from './data.js?v=937d4958e0';
+import * as W from './world.js?v=937d4958e0';
+import * as Roads from './roads.js?v=937d4958e0';
+import {KIND,MENU,group,icon} from './kinds.js?v=937d4958e0';
+import {look,near,setForts,WHOLE,HOME} from './look.js?v=937d4958e0';
+import {STORY,START} from './stories.js?v=937d4958e0';
+import {SKY} from './skyline.js?v=937d4958e0';
 const $=i=>document.getElementById(i),phone=()=>innerWidth<=760,small=matchMedia('(max-width:760px),(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('l0').setAttribute('d',SKY);$('l1').setAttribute('d',SKY);
 const put=(id,k,s)=>$(id).innerHTML=icon(k,s);put('findicon','search');put('go','route',24);put('back','back');put('zin','plus');put('zout','minus');put('tn','tag');put('tc','check',24);put('tr','road');put('hplay','pause',24);
@@ -49,7 +49,7 @@ function home(){view='home';cat='';sel=null;past=[];document.title='Hunza Valley
   show(el('h1',{textContent:'Hunza Valley'}),el('p',{className:'sub',textContent:`${PL.length} places, from Chalt to Khunjerab Pass`}),
     el('div',{className:'cats'},...MENU.slice(0,10).map(k=>catBtn(k))),
     el('button',{className:'main wide',onclick:startTour,html:icon('play',20)+'Fly through the valley'}),el('h3',{textContent:'Start here'}),el('div',{className:'pics'},...START.map(n=>{const p=byName(n);return el('button',{onclick:()=>open(p)},el('img',{src:`img/${slug(n)}.webp`,alt:'',loading:'lazy',width:320,height:200}),n)})),
-    el('h3',{textContent:'More on the map'}),el('div',{className:'cats'},...MENU.slice(10).map(k=>catBtn(k)),el('button',{onclick:()=>to(WHOLE())},el('span',{className:'dot',style:'--c:#52656e',html:icon('view',19)}),'See all of Hunza')))}
+    el('h3',{textContent:'More on the map'}),el('div',{className:'cats'},...MENU.slice(10).map(k=>catBtn(k)),el('button',{onclick:()=>to(WHOLE())},el('span',{className:'dot',style:'--c:#52656e',html:icon('view',19)}),'See all of Hunza')),el('p',{className:'note'},'Prefer to read? ',el('a',{href:'/guide/',textContent:'Hunza Valley guide'}),' with distances and heights.'))}
 const catBtn=k=>el('button',{onclick:()=>list(k)},dot(k),KIND[k].n,el('small',{textContent:count[k]}));
 const back=()=>{const f=past.pop();f?f():home()};$('back').onclick=back;const later=f=>{past.push(f);$('back').hidden=false};
 function list(k,again){if(!again)later(home);view='list';cat=k;sel=null;touch();const A=PL.filter(p=>group(p.k)===k),big=k==='peak'||k==='pass';A.sort((a,b)=>big?b.e-a.e:(a.k==='town'||a.k==='fort'?0:1)-(b.k==='town'||b.k==='fort'?0:1)||a.n.localeCompare(b.n));
