@@ -1,6 +1,6 @@
 // Where the camera stands for every place.
-import {ground,toWorld} from './world.js?v=e6c9f46843';
-import {KIND} from './kinds.js?v=e6c9f46843';
+import {ground,toWorld} from './world.js?v=b95a6e9dea';
+import {KIND} from './kinds.js?v=b95a6e9dea';
 let F;export const setForts=f=>F=f;
 export const near=(la,lo,up)=>{const[x,z]=toWorld(la,lo);return[x,ground(x,z)+up/100,z]};
 const frame=(f,free)=>(u,v,h)=>{const x=f.a[0]+(f.u[0]*u+f.v[0]*v)*.01,z=f.a[1]+(f.u[1]*u+f.v[1]*v)*.01;return[x,(free?ground(x,z):f.y)+h*.01,z]};
@@ -15,7 +15,7 @@ export function look(p){const s=SET[p.n];if(s){const at=frame(F[s[0]]),c=at(s[1]
   if(VIEW[p.n])return VIEW[p.n]();
   if(p.n.endsWith(' Bazaar')){const k=p.n[0]==='K',at=frame(F[k?'kbaz':'abaz'],1);return[at(-26,k?1:3,k?7:9),at(30,0,2)]}
   const[x,y,z]=p.p;
-  if(p.d){const b=KIND[p.k].d*.8*(p.c==='s'?innerWidth<760?1.75:1.35:1),c=[x+p.d[0]*b+p.d[1]*.32,0,z+p.d[1]*b-p.d[0]*.32];c[1]=Math.max(y+b*.42,ground(c[0],c[2])+.18);return[c,[x,y+.05,z]]}
+  if(p.d){const b=KIND[p.k].d*.8*(p.c==='m'?.72:p.c==='s'?innerWidth<760?1.75:1.35:1),q=p.n==='Hunza Petroleum'?-.8:1,c=[x+(p.d[0]*b+p.d[1]*.32)*q,0,z+(p.d[1]*b-p.d[0]*.32)*q];c[1]=Math.max(y+b*.42,ground(c[0],c[2])+.18);return[c,[x,y+.05,z]]}
   let d=p.n.startsWith('Attabad Tunnel')?1.6:p.k==='bridge'?2.6:KIND[p.k].d,best=null;
   for(const a of[0,.5,-.5,1,-1,1.6,-1.6,2.3,-2.3,3.14]){const c=[x+Math.sin(a)*d*.82,0,z+Math.cos(a)*d*.82];c[1]=Math.max(y+d*(p.k==='bridge'?.2:.5),ground(c[0],c[2])+d*.12);const e=c[1]-y;if(!best||e<best.e-.05*d)best={e,c}}
   return[best.c,[x,y+d*.02,z]]}

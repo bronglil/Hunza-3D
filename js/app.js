@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {expect,get,json,unpack} from './data.js?v=e6c9f46843';
-import * as W from './world.js?v=e6c9f46843';
-import * as Roads from './roads.js?v=e6c9f46843';
-import {KIND,MENU,group,icon} from './kinds.js?v=e6c9f46843';
-import {look,near,setForts,WHOLE,HOME} from './look.js?v=e6c9f46843';
-import {STORY,START} from './stories.js?v=e6c9f46843';
-import {SKY} from './skyline.js?v=e6c9f46843';
+import {expect,get,json,unpack} from './data.js?v=b95a6e9dea';
+import * as W from './world.js?v=b95a6e9dea';
+import * as Roads from './roads.js?v=b95a6e9dea';
+import {KIND,MENU,group,icon} from './kinds.js?v=b95a6e9dea';
+import {look,near,setForts,WHOLE,HOME} from './look.js?v=b95a6e9dea';
+import {STORY,START} from './stories.js?v=b95a6e9dea';
+import {SKY} from './skyline.js?v=b95a6e9dea';
 const $=i=>document.getElementById(i),phone=()=>innerWidth<=760,small=matchMedia('(max-width:760px),(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('l0').setAttribute('d',SKY);$('l1').setAttribute('d',SKY);
 const put=(id,k,s)=>$(id).innerHTML=icon(k,s);put('findicon','search');put('go','route',24);put('back','back');put('zin','plus');put('zout','minus');put('tn','tag');put('tc','check',24);put('tr','road');put('hplay','pause',24);
@@ -43,7 +43,7 @@ const dot=k=>el('span',{className:'dot',style:`--c:${KIND[k].c}`,html:icon(k,19)
 const area=p=>p.v&&!p.n.includes(p.v)?p.v:p.g==='Nagar'?'Nagar':'Hunza',body=$('body');
 let sel=null,cat='',view='home',past=[],roadsReady=false;const show=(...c)=>{body.replaceChildren(...c.flat().filter(Boolean));body.scrollTop=0};
 const snap=s=>{if(phone()){$('sheet').dataset.s=s;size()}};
-const row=(p,right)=>el('li',{},el('button',{className:p===sel?'on':'',onclick:()=>open(p)},dot(p.k),el('span',{},el('b',{textContent:p.n}),el('span',{textContent:`${KIND[p.k].one}, ${area(p)}`})),el('small',{textContent:right??''})));
+const row=(p,right)=>el('li',{},el('button',{className:p===sel?'on':'',onclick:()=>open(p)},dot(p.k),el('span',{},el('b',{textContent:p.n}),el('span',{textContent:`${one(p)}, ${area(p)}`})),el('small',{textContent:right??''})));
 const count={};for(const p of PL)count[group(p.k)]=(count[group(p.k)]||0)+1;
 function home(){view='home';cat='';sel=null;past=[];document.title='Hunza Valley in 3D';$('back').hidden=true;$('q').value='';hash('');Roads.clear(S);
   show(el('h1',{textContent:'Hunza Valley'}),el('p',{className:'sub',textContent:`${PL.length} places, from Chalt to Khunjerab Pass`}),
@@ -67,18 +67,19 @@ function open(p,o={}){if(!o.again){const v=view,k=cat,q=$('q').value,s=sel;later
   view='place';sel=p;hash(slug(p.n));document.title=p.n+', Hunza Valley in 3D';leave();if(!o.stay)to(look(p));Roads.clear(S);touch();
   const nr=roadsReady&&Roads.nearest(p.p[0],p.p[2]),close=PL.filter(q=>q!==p&&['stay','eat','jamat','health','service','heritage','fort','view','lake','bridge','ground','bazaar'].includes(q.k)).map(q=>[Math.hypot(q.p[0]-p.p[0],q.p[2]-p.p[2])*100,q]).filter(a=>a[0]<4000).sort((a,b)=>a[0]-b[0]),kinds={},nb=[];for(const a of close){const g=group(a[1].k);kinds[g]=(kinds[g]||0)+1;if(kinds[g]<=(g==='stay'||g==='eat'?2:1))nb.push(a);if(nb.length>6)break}
   show(PIC.has(p.n)&&el('img',{src:`img/${slug(p.n)}.webp`,alt:'',className:'hero',style:'width:calc(100% + 36px);margin:0 -18px 14px;display:block;aspect-ratio:16/8;object-fit:cover'}),
-    p.u&&el('p',{className:'ur',lang:'ur',textContent:p.u}),el('h2',{textContent:p.n}),el('p',{className:'tag sub'},dot(p.k),`${p.n.startsWith('Swimming')?'Swimming pool':KIND[p.k].one}, ${area(p)}`),
+    p.u&&el('p',{className:'ur',lang:'ur',textContent:p.u}),el('h2',{textContent:p.n}),el('p',{className:'tag sub'},dot(p.k),`${one(p)}, ${area(p)}`),
     el('p',{className:'story',textContent:STORY[p.n]||about(p,nr)}),
     el('div',{className:'acts'},el('button',{className:'main',onclick:()=>plan(null,p),html:icon('route',20)+'Directions'}),el('button',{className:'quiet',onclick:()=>{spin=!spin;touch()},title:'Look around',html:icon('spin',20)+'Look around'}),el('button',{className:'quiet',title:'Copy link',ariaLabel:'Copy link',onclick:async()=>{try{await navigator.clipboard.writeText(location.href);toast('Link copied')}catch{toast('Copy the address from your browser')}},html:icon('link',20)})),
     el('dl',{className:'facts'},el('dt',{textContent:'Height'}),el('dd',{textContent:p.e.toLocaleString('en')+' m'}),el('dt',{textContent:'Position'}),el('dd',{textContent:`${p.la.toFixed(4)}, ${p.lo.toFixed(4)}`}),nr&&el('dt',{textContent:'Nearest road'}),nr&&el('dd',{textContent:nr.d<.35?'At the road':dist(nr.d*100)+' away'}),p.c&&el('dt',{textContent:'Source'}),p.c&&el('dd',{textContent:SURE[p.c]})),
     p.x&&el('p',{className:'note',textContent:'The exact position is not on any map we can use. It is placed from descriptions, so it can be a few hundred metres off.'}),
     ...[['stay','Where to sleep'],['eat','Where to eat'],['see','What to see'],['help','Health, fuel and money']].flatMap(([k,t])=>{const L=close.filter(a=>PART[k].includes(a[1].k)).slice(0,3);return L.length?[el('h3',{textContent:t}),el('ul',{className:'rows'},...L.map(a=>row(a[1],dist(a[0]))))]:[]}));snap('mid')}
+const one=p=>p.n.startsWith('Swimming')?'Swimming pool':/pump|petrol|filling|fuel|PSO|Parco|State Oil/i.test(p.n)&&p.k==='service'?'Petrol pump':/bank|atm/i.test(p.n)&&p.k==='service'?'Bank or cash machine':KIND[p.k].one;
 const PART={stay:['stay'],eat:['eat'],see:['fort','heritage','view','lake','bridge','jamat','ground','bazaar'],help:['health','service']};
 // a few plain facts for places without their own text
-function about(p,nr){const at=p.v&&!p.n.includes(p.v)?` in ${p.v}`:'',on=nr&&nr.d<.35&&Roads.nameOf(nr.i),far=nr&&nr.d>=.35?` The nearest road is ${dist(nr.d*100)} away.`:'',a=/^[aeiou]/i.test(KIND[p.k].one)?'An':'A';
+function about(p,nr){const at=p.v&&!p.n.includes(p.v)?` in ${p.v}`:'',on=nr&&nr.d<.35&&Roads.nameOf(nr.i),far=nr&&nr.d>=.35?` The nearest road is ${dist(nr.d*100)} away.`:'',a=/^[aeiou]/i.test(one(p))?'An':'A';
   if(p.k==='peak')return `A peak of ${p.e.toLocaleString('en')} m${p.g==='Nagar'?' on the Nagar side':''}.`;if(p.k==='glacier')return `A glacier at about ${p.e.toLocaleString('en')} m.${far}`;
   if(p.k==='jamat'&&!/mosque/i.test(p.n))return `Prayer and meeting house of the Ismaili community${at}, with its own lawn.${on?` It stands on ${on}.`:far}`;
-  return `${a} ${KIND[p.k].one.toLowerCase()}${at}, ${p.e.toLocaleString('en')} m above the sea.${on?` It stands on ${on}.`:far}`}
+  return `${a} ${one(p).toLowerCase()}${at}, ${p.e.toLocaleString('en')} m above the sea.${on?` It stands on ${on}.`:far}`}
 
 // ---------- directions
 let A=null,B=null,trip=null;
@@ -128,7 +129,7 @@ function checkPage(){if(view!=='check')later(home);view='check';sel=null;checkOn
     el('p',{className:'note',textContent:`Hotels, schools, shops and Jamatkhanas with a name keep their own look. ${num(q.outline)} of them stand on a mapped outline and ${num(q.pin)} on a map pin only. Each page says which.`}),
     el('p',{className:'note',textContent:'Heights, windows and wall colours of ordinary houses are estimates everywhere, because almost no house has its height on a map.'}));snap('mid')}
 $('tc').onclick=()=>checking?(checkOn(false),view==='check'&&back()):checkPage();
-const SURE={s:'Shaped after photos and satellite pictures',o:'Mapped outline',p:'Map pin, building shape estimated',l:'Confirmed by a local'};
+const SURE={m:'Seen on satellite pictures',s:'Shaped after photos and satellite pictures',o:'Mapped outline',p:'Map pin, building shape estimated',l:'Confirmed by a local'};
 // ---------- names on the picture: settlements as plain map names, everything else with its small sign
 let names=true,roads=true;$('tn').onclick=()=>{names=!names;$('tn').setAttribute('aria-pressed',names);touch()};$('tr').onclick=()=>{roads=!roads;$('tr').setAttribute('aria-pressed',roads);touch()};
 const BIG=new Set(['Rakaposhi','Ultar Sar','Distaghil Sar','Batura Sar','Khunjerab Pass','Attabad Lake','Shimshal','Passu','Misgar','Zoodkhun','Passu Cones','Batura Glacier','Hispar Glacier']),glyph={};for(const k in KIND){const im=new Image();im.onload=touch;im.src='data:image/svg+xml,'+encodeURIComponent(icon(k,36).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"').replace('currentColor','#fff').replace('"1.7"','"2"'));glyph[k]=im}

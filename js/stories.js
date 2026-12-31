@@ -25,6 +25,8 @@ export const STORY={
   'Rahimabad Jamatkhana':'Jamatkhana beside the Karakoram Highway in Aliabad, with a lawn and the local swimming pool in front.',
   'Sultanabad Jamatkhana':'Jamatkhana of Sultanabad, just below the Karakoram Highway, with its lawn on the west side.',
   'Swimming pool, Rahimabad':'Local swimming pool in front of the Rahimabad Jamatkhana.',
+  'Aga Khan Health Centre, Aliabad':'Health centre of the Aga Khan Health Service. It moved here, beside Sedna School and Degree College. The satellite pictures are older than the building, so its exact outline is estimated.',
+  'Offto Resort':'Resort of white cottages with red roofs and wooden pergolas around a pond, a few steps below Karimabad bazaar. The shape follows photos and satellite pictures.',
   'Dhonay Das tower':'Tall brick chimney on the dry terrace of Dhonay Das, beside the Karakoram Highway just past the Sacred Rocks. It belongs to the old Ganish brick kiln. The place comes from satellite pictures, the height is estimated from its shadow.',
   'Dagaan Das':'Houses on top of the great rock behind the Altit shabaran. Its road joins the road up to Eagle\u2019s Nest.',
   'Hassanabad Shabaran':'Small ground on the short road between the Karakoram Highway and Hassanabad, next to the centre Jamatkhana.',
