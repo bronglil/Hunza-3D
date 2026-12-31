@@ -68,7 +68,7 @@ h3{font-size:17px;font-weight:700;margin:22px 0 8px}
 /* opening: the real skyline north of Aliabad, taken from the height data, fills with snow while the files arrive */
 #load{position:fixed;inset:0;background:#14262e;color:#fff;z-index:9;transition:opacity .6s}#load.off{opacity:0;pointer-events:none}
 #load svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:52vh}#l0{fill:#22404b}#l1{fill:#edf3f4}
-#load div{position:absolute;left:0;right:0;top:20vh;text-align:center;padding:0 20px}#load h1{font-size:clamp(44px,8vw,88px)}#load p{margin-top:10px;font-size:19px;color:#c3d2d7}
+#load div{position:absolute;left:0;right:0;top:20vh;text-align:center;padding:0 20px}#load h1{font-size:clamp(44px,8vw,88px)}#load .main{display:flex;margin:14px auto 0}#load p{margin-top:10px;font-size:19px;color:#c3d2d7}
 @media(min-width:761px) and (max-width:1100px){:root{--w:340px}}
 @media(max-width:760px){
   #sheet{left:0;right:0;bottom:0;top:auto;width:auto;max-height:none;height:46dvh;border-radius:18px 18px 0 0;transition:height .25s;padding-bottom:env(safe-area-inset-bottom)}#sheet[data-s=low]{height:84px}#sheet[data-s=high]{height:calc(100dvh - 70px)}

@@ -135,4 +135,5 @@ await Promise.all([...'VWMYLPABNK'].map(async k=>W.paintGround(k,await G(k))));
 
 const m=start.match(/^from=([^&]+)&to=(.+)$/);if(m&&bySlug[m[1]]&&bySlug[m[2]]&&view==='home')plan(bySlug[m[1]],bySlug[m[2]]);hz.ready=true};
 
-main().catch(e=>{console.error(e);$('lt').textContent='The 3D map could not start. '+(e?.message||e);$('load').classList.remove('off')});
+main().catch(e=>{console.error(e);const L=$('load');if(!L){const t=$('toast');t.textContent='Some details did not load. Reload the page to see them.';t.classList.add('on');return}
+  $('lt').textContent=(e?.message||'The 3D map could not start.')+' ';const b=document.createElement('button');b.textContent='Try again';b.className='main';b.onclick=()=>location.reload();$('lt').append(b)});
