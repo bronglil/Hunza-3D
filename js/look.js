@@ -1,6 +1,6 @@
 // Where the camera stands for every place.
-import {ground,toWorld} from './world.js?v=8c8c5dab92';
-import {KIND} from './kinds.js?v=8c8c5dab92';
+import {ground,toWorld} from './world.js?v=760923f07b';
+import {KIND} from './kinds.js?v=760923f07b';
 let F;export const setForts=f=>F=f;
 export const near=(la,lo,up)=>{const[x,z]=toWorld(la,lo);return[x,ground(x,z)+up/100,z]};
 const frame=(f,free)=>(u,v,h)=>{const x=f.a[0]+(f.u[0]*u+f.v[0]*v)*.01,z=f.a[1]+(f.u[1]*u+f.v[1]*v)*.01;return[x,(free?ground(x,z):f.y)+h*.01,z]};
