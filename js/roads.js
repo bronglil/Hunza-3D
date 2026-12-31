@@ -7,18 +7,18 @@ import {LineGeometry} from 'three/addons/lines/LineGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
 import {toWorld} from './world.js';
 const KMH=[45,40,28,22,18,15,10],TYPE=['Highway','Main road','Link road','Link road','Village road','Village road','Track'];
-let E=[],names=[],adj=[],allLines,routeLine,routeEdge;const mats=[];
+let E=[],names=[],adj=[],kkhLine,linkLine,routeLine,routeEdge;const mats=[];
 const mat=(o)=>{const m=new LineMaterial({worldUnits:false,transparent:true,...o});m.resolution.set(innerWidth,innerHeight);mats.push(m);return m};
 export const resize=(w,h)=>mats.forEach(m=>m.resolution.set(w,h));
 
 export function load(data,scene){names=data.names;adj=Array.from({length:data.n},()=>[]);
   E=data.edges.map(([a,b,len,cls,nm,flag,g],i)=>{let y=g[0],x=g[1],h=g[2];const pt=()=>[...toWorld(y/1e6,x/1e6),h/1000],p=[pt()];for(let k=3;k<g.length;k+=3){y+=g[k];x+=g[k+1];h+=g[k+2];p.push(pt())}adj[a].push(i);adj[b].push(i);return{a,b,len,cls,name:names[nm]||'',flag,p}});
-  const seg=[],col=[],kkh=new THREE.Color('#ffb067'),oth=new THREE.Color('#ffffff');
-  for(const e of E){if(e.flag===1)continue;const q=heights(e.p,.12),c=e.cls===0?kkh:oth;for(let k=0;k<q.length-1;k++){seg.push(...q[k],...q[k+1]);col.push(c.r,c.g,c.b,c.r,c.g,c.b)}}
-  const g=new LineSegmentsGeometry();g.setPositions(seg);g.setColors(col);allLines=new LineSegments2(g,mat({linewidth:2,vertexColors:true,opacity:.7,depthWrite:false}));allLines.frustumCulled=false;scene.add(allLines)}
+  // seen from far, the highway gets its own colour and link roads a quiet asphalt line; close up the built roads speak for themselves
+  const make=(list,o)=>{const seg=[];for(const e of list){const q=heights(e.p,.12);for(let k=0;k<q.length-1;k++)seg.push(...q[k],...q[k+1])}const g=new LineSegmentsGeometry();g.setPositions(seg);const m=new LineSegments2(g,mat({...o,depthWrite:false}));m.frustumCulled=false;m.visible=false;scene.add(m);return m};
+  const open=E.filter(e=>e.flag!==1);kkhLine=make(open.filter(e=>e.cls===0),{color:'#f0a24a',linewidth:2.4});linkLine=make(open.filter(e=>e.cls>0&&e.cls<6),{color:'#4b4843',linewidth:1.3})}
 // road points carry the height of the built road, with bridges and ramps
 const heights=(p,lift)=>p.map(([x,z,y])=>[x,y+lift,z]);
-export const showAll=(on,height)=>{if(!allLines)return;const o=on?Math.min(.7,Math.max(0,(height-5)/14)):0;allLines.visible=o>.02;allLines.material.opacity=o;allLines.material.linewidth=height>200?1.3:2};
+export const showAll=(on,far)=>{if(!kkhLine)return;const f=(a,b)=>on?Math.max(0,Math.min(1,(far-a)/(b-a))):0,k=f(6,22)*.9,l=f(14,40)*.6*(far>260?.5:1);kkhLine.visible=k>.02;kkhLine.material.opacity=k;linkLine.visible=l>.02;linkLine.material.opacity=l};
 
 export function nearest(x,z){let best={d:1e9};E.forEach((e,i)=>{if(e.flag===1)return;for(let k=0;k<e.p.length-1;k++){const [x0,z0]=e.p[k],[x1,z1]=e.p[k+1],dx=x1-x0,dz=z1-z0,t=Math.max(0,Math.min(1,((x-x0)*dx+(z-z0)*dz)/(dx*dx+dz*dz||1e-9))),d=Math.hypot(x-x0-dx*t,z-z0-dz*t);if(d<best.d)best={d,i,k,t,p:[x0+dx*t,z0+dz*t,e.p[k][2]+(e.p[k+1][2]-e.p[k][2])*t]}}});return best}
 const plen=p=>{let s=0;for(let k=1;k<p.length;k++)s+=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]);return s};
