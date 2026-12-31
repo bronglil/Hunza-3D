@@ -1,2 +1,2 @@
 // changes with every build, so that browsers never mix old data with new pages
-export const VERSION='2fc8dfea53';
+export const VERSION='c318aef02c';

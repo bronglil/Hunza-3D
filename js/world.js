@@ -1,6 +1,6 @@
 // The 3D world: ground, houses, forts, bridges, water and trees, built from the packed data files.
 import * as THREE from 'three';
-import {VERSION} from './version.js?v=2fc8dfea53';
+import {VERSION} from './version.js?v=c318aef02c';
 
 export let M,S,R;let small,touch,paint;
 const P={},land={},pic={},clock={value:0};
@@ -35,14 +35,16 @@ for(const [n,k] of [...M.keys].entries()){
 }
 export const ground=(x,z)=>{const j=(x-M.X0)/M.dx,i=(z-M.Z0)/M.dy;for(const k of 'ABNKLPHCGVWMYD'){const p=P[k],u=(i-p.i0)/p.s,v=(j-p.j0)/p.s;if(u<0||v<0||u>=p.h-1||v>=p.w-1)continue;const a=Math.floor(u),b=Math.floor(v),fu=u-a,fv=v-b,o=a*p.w+b,q=p.q,A=q[o],B=q[o+1],C=q[o+p.w],D=q[o+p.w+1];return (a+b)%2?(fu+fv<=1?A+fv*(B-A)+fu*(C-A):D+(1-fv)*(C-D)+(1-fu)*(B-D)):(fu>=fv?A+fu*(C-A)+fv*(D-C):A+fv*(B-A)+fu*(D-B))}return 15};
 
+// colours and switches for the page that shows how sure every building is
+export const check={};
 export async function buildHouses(ho){
 // ---------- houses, from the outline of every building
 paint=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9});
-{ const ft=new THREE.TextureLoader().load('data/m_facade.jpg?v='+VERSION,touch);ft.flipY=false;ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.colorSpace=THREE.SRGBColorSpace;ft.anisotropy=8;const uv=[],n=M.nh,y=new Float32Array(ho,0,n*2),r=new Float32Array(ho,n*8,M.nr*2),c=new Uint8Array(ho,n*8+M.nr*8,n),cw=new Uint8Array(ho,n*9+M.nr*8,n*2),v=[],N=[],C=[],ix=[];let q=0;
-  for(let b=0;b<n;b++){let g=[];for(let k=0;k<c[b];k++,q++)g.push(new THREE.Vector2(r[q*2],r[q*2+1]));if(THREE.ShapeUtils.area(g)<0)g.reverse();const y0=y[b*2],y1=y[b*2+1],w=M.pal[cw[b*2]],f=M.pal[cw[b*2+1]];
+{ const ft=new THREE.TextureLoader().load('data/m_facade.jpg?v='+VERSION,touch);ft.flipY=false;ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.colorSpace=THREE.SRGBColorSpace;ft.anisotropy=8;const uv=[],n=M.nh,y=new Float32Array(ho,0,n*2),r=new Float32Array(ho,n*8,M.nr*2),c=new Uint8Array(ho,n*8+M.nr*8,n),cw=new Uint8Array(ho,n*9+M.nr*8,n*2),st=new Uint8Array(ho,n*11+M.nr*8,n),SC=[0,'#2a9d8f','#e9c02e','#ea5a2f'].map(x=>new THREE.Color(x||'#fff').toArray()),D=[],v=[],N=[],C=[],ix=[];let q=0;
+  let own=0;for(let b=0;b<n;b++){if(st[b]===3&&!own)own=ix.length;const v0=v.length;let g=[];for(let k=0;k<c[b];k++,q++)g.push(new THREE.Vector2(r[q*2],r[q*2+1]));if(THREE.ShapeUtils.area(g)<0)g.reverse();const y0=y[b*2],y1=y[b*2+1],w=M.pal[cw[b*2]],f=M.pal[cw[b*2+1]];
     g.forEach((a,k)=>{const d=g[(k+1)%g.length],o=v.length/3,L=Math.hypot(d.x-a.x,d.y-a.y)||1,nx=(d.y-a.y)/L,nz=-(d.x-a.x)/L;v.push(a.x,y0,a.y,a.x,y1,a.y,d.x,y1,d.y,d.x,y0,d.y);const nb=Math.round(L/.036),fv=(y1-y0)/.034;if(nb>0)uv.push(0,fv,0,0,nb,0,nb,fv);else for(let t=0;t<4;t++)uv.push(.02,.02);for(let t=0;t<4;t++){N.push(nx,0,nz);C.push(...w)}ix.push(o,o+1,o+2,o,o+2,o+3)});
-    const o=v.length/3;for(const a of g){v.push(a.x,y1,a.y);N.push(0,1,0);C.push(...f);uv.push(.02,.02)}for(const t of THREE.ShapeUtils.triangulateShape(g,[]))ix.push(o+t[0],o+t[2],o+t[1])}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:ft,vertexColors:true,roughness:.9}));m.castShadow=m.receiveShadow=true;S.add(m)}
+    const o=v.length/3;for(const a of g){v.push(a.x,y1,a.y);N.push(0,1,0);C.push(...f);uv.push(.02,.02)}for(const t of THREE.ShapeUtils.triangulateShape(g,[]))ix.push(o+t[0],o+t[2],o+t[1]);for(let k=v0;k<v.length;k+=3)D.push(...SC[st[b]])}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:ft,vertexColors:true,roughness:.9}));m.castShadow=m.receiveShadow=true;S.add(m);const ca=g.getAttribute('color'),cd=new THREE.Float32BufferAttribute(D,3);check.colour=on=>g.setAttribute('color',on?cd:ca);check.houses=on=>g.setDrawRange(0,on?Infinity:own)}
 
 touch()}
 
@@ -57,7 +59,7 @@ pic.water=wet('water',true,'#56817d','#a3bdb7');pic.lake=wet('lake',false,'#1288
 for(const o of M.obj){if(++cnt%14===0)await pause();let at=o.o;const cut=(n)=>{const b=ob.slice(at,at+n);at+=n;return b},n=o.v,pa=o.w?new Float32Array(cut(n*12)):new Uint16Array(cut(n*6)),uv=o.t?new Float32Array(cut(n*8)):null,na=new Int8Array(cut(n*3)),ca=new Uint8Array(cut(o.t?n:n*3)),ix=new Int32Array(cut(o.f*4)),f=new Float32Array(n*3),nn=new Float32Array(n*3),c=new Float32Array(n*3);
   for(let k=0;k<n*3;k++){f[k]=o.w?pa[k]:o.lo[k%3]+pa[k]*o.sc;nn[k]=na[k]/127;const v=ca[o.t?(k/3|0):k]/255;c[k]=o.t?Math.pow(v,1.5):v}for(let k=1;k<ix.length;k++)ix[k]+=ix[k-1];
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(f,3));g.setAttribute('normal',new THREE.BufferAttribute(nn,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));if(uv){g.setAttribute('uv',new THREE.BufferAttribute(uv,2));if(o.m==='water'||o.m==='lake')g.setAttribute('flowuv',new THREE.BufferAttribute(uv,2))}g.setIndex(new THREE.BufferAttribute(new Uint32Array(ix.buffer),1));
-  const line=o.n.startsWith('Karakoram'),m=new THREE.Mesh(g,line?new THREE.MeshBasicMaterial({color:'#ff6a2b',side:THREE.DoubleSide}):o.m?pic[o.m]:paint);if(line)continue;else{m.receiveShadow=true;m.castShadow=o.m!=='water'&&o.m!=='lake'}S.add(m)}
+  const line=o.n.startsWith('Karakoram'),m=new THREE.Mesh(g,line?new THREE.MeshBasicMaterial({color:'#ff6a2b',side:THREE.DoubleSide}):o.m?pic[o.m]:paint);if(line)continue;else{m.receiveShadow=true;m.castShadow=o.m!=='water'&&o.m!=='lake'}S.add(m);if(o.n==='Bazaar shops'){const q=new THREE.MeshStandardMaterial({color:'#ea5a2f',roughness:.9});check.shops=on=>m.visible=on;check.shopColour=on=>m.material=on?q:paint}}
 
 touch()}
 

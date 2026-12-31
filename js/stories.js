@@ -15,6 +15,7 @@ export const STORY={
   'Sacred Rocks (Haldeikish)':'Rocks by the highway, covered with carvings and inscriptions left by travellers since the first century.',
   'Sost Dry Port':'Customs yard for trucks between Pakistan and China. The outline and large sheds are mapped; containers and trucks are drawn.',
   'Ismaili Tower':'Stone gate building of Aliabad. The link road from the Karakoram Highway passes under its arch, with rooms on the first floor above. The shape follows the emblem of Aliabad City.',
+  'Dhonay Das tower':'Tall brick chimney on the dry terrace of Dhonay Das, beside the Karakoram Highway just past the Sacred Rocks. It belongs to the old Ganish brick kiln. The place comes from satellite pictures, the height is estimated from its shadow.',
   'Dagaan Das':'Houses on top of the great rock behind the Altit shabaran. Its road joins the road up to Eagle\u2019s Nest.',
   'Hassanabad Shabaran':'Small ground on the short road between the Karakoram Highway and Hassanabad, next to the centre Jamatkhana.',
   'Mominabad':'Village at a turn of the road between Ganish, Karimabad and Altit. People here have their own language, Domaaki. Older name: Berishal.',

@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {expect,get,json,unpack} from './data.js?v=2fc8dfea53';
-import * as W from './world.js?v=2fc8dfea53';
-import * as Roads from './roads.js?v=2fc8dfea53';
-import {KIND,MENU,group,icon} from './kinds.js?v=2fc8dfea53';
-import {look,near,setForts,WHOLE,HOME} from './look.js?v=2fc8dfea53';
-import {STORY,START} from './stories.js?v=2fc8dfea53';
-import {SKY} from './skyline.js?v=2fc8dfea53';
+import {expect,get,json,unpack} from './data.js?v=c318aef02c';
+import * as W from './world.js?v=c318aef02c';
+import * as Roads from './roads.js?v=c318aef02c';
+import {KIND,MENU,group,icon} from './kinds.js?v=c318aef02c';
+import {look,near,setForts,WHOLE,HOME} from './look.js?v=c318aef02c';
+import {STORY,START} from './stories.js?v=c318aef02c';
+import {SKY} from './skyline.js?v=c318aef02c';
 const $=i=>document.getElementById(i),phone=()=>innerWidth<=760,small=matchMedia('(max-width:760px),(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('l0').setAttribute('d',SKY);$('l1').setAttribute('d',SKY);
-const put=(id,k,s)=>$(id).innerHTML=icon(k,s);put('findicon','search');put('go','route',24);put('back','back');put('zin','plus');put('zout','minus');put('tn','tag');put('tr','road');put('hplay','pause',24);
+const put=(id,k,s)=>$(id).innerHTML=icon(k,s);put('findicon','search');put('go','route',24);put('back','back');put('zin','plus');put('zout','minus');put('tn','tag');put('tc','check',24);put('tr','road');put('hplay','pause',24);
 const main=async()=>{
 // ---------- first view: heights and the four large ground pictures
 const dirS=small?'data/s_':'data/',G=k=>get(dirS+k+'.webp');
@@ -69,7 +69,7 @@ function open(p,o={}){if(!o.again){const v=view,k=cat,q=$('q').value,s=sel;later
     p.u&&el('p',{className:'ur',lang:'ur',textContent:p.u}),el('h2',{textContent:p.n}),el('p',{className:'tag sub'},dot(p.k),`${KIND[p.k].one}, ${area(p)}`),
     STORY[p.n]&&el('p',{className:'story',textContent:STORY[p.n]}),
     el('div',{className:'acts'},el('button',{className:'main',onclick:()=>plan(null,p),html:icon('route',20)+'Directions'}),el('button',{className:'quiet',onclick:()=>{spin=!spin;touch()},title:'Look around',html:icon('spin',20)+'Look around'}),el('button',{className:'quiet',title:'Copy link',ariaLabel:'Copy link',onclick:async()=>{try{await navigator.clipboard.writeText(location.href);toast('Link copied')}catch{toast('Copy the address from your browser')}},html:icon('link',20)})),
-    el('dl',{className:'facts'},el('dt',{textContent:'Height'}),el('dd',{textContent:p.e.toLocaleString('en')+' m'}),el('dt',{textContent:'Position'}),el('dd',{textContent:`${p.la.toFixed(4)}, ${p.lo.toFixed(4)}`}),nr&&el('dt',{textContent:'Nearest road'}),nr&&el('dd',{textContent:nr.d<.35?'At the road':dist(nr.d*100)+' away'})),
+    el('dl',{className:'facts'},el('dt',{textContent:'Height'}),el('dd',{textContent:p.e.toLocaleString('en')+' m'}),el('dt',{textContent:'Position'}),el('dd',{textContent:`${p.la.toFixed(4)}, ${p.lo.toFixed(4)}`}),nr&&el('dt',{textContent:'Nearest road'}),nr&&el('dd',{textContent:nr.d<.35?'At the road':dist(nr.d*100)+' away'}),p.c&&el('dt',{textContent:'Source'}),p.c&&el('dd',{textContent:SURE[p.c]})),
     p.x&&el('p',{className:'note',textContent:'The exact position is not on any map we can use. It is placed from descriptions, so it can be a few hundred metres off.'}),
     nb.length&&el('h3',{textContent:'Close by'}),nb.length&&el('ul',{className:'rows'},...nb.map(a=>row(a[1],dist(a[0])))));snap('mid')}
 
@@ -98,6 +98,18 @@ function driveStep(dt){const D=driving,here=Roads.at(D.s),tun=here.e.flag===1;if
   $('tunnel').hidden=!tun;if(tun){$('tunnel').firstChild.textContent='In the tunnel';$('tunnel').lastChild.textContent=dist(here.e.len)+' under the mountain'}
   if((D.t+=dt)>.25){D.t=0;$('hroad').textContent=p.road;const n=passing(p);$('hnext').textContent=n?'near '+n:'';$('hleft').textContent=dist((D.L-D.s)*100)+' left';$('hprog').firstChild.style.width=D.s/D.L*100+'%'}touch()}
 
+// ---------- how sure is every building
+let checking=false,own=true;const checkOn=on=>{checking=on;$('tc').setAttribute('aria-pressed',on);W.check.colour?.(on);W.check.shopColour?.(on);W.check.houses?.(own);W.check.shops?.(own);touch()};
+const num=n=>n.toLocaleString('en');
+function checkPage(){if(view!=='check')later(home);view='check';sel=null;checkOn(true);const q=M.q,li=(c,t,n,s)=>el('li',{},el('i',{style:'--c:'+c}),el('b',{textContent:t}),el('span',{textContent:num(n)}),el('small',{textContent:s}));
+  const box=el('input',{type:'checkbox'});box.checked=own;box.onchange=()=>{own=box.checked;checkOn(true)};
+  show(el('h2',{textContent:'How sure is every building'}),el('p',{className:'sub',textContent:'The colours on the map show where each building comes from.'}),
+    el('ul',{className:'legend'},li('#2a9d8f','Mapped',q.mapped,'Place, outline and direction come from OpenStreetMap, traced from satellite pictures.'),li('#e9c02e','Mapped, then adjusted',q.moved,'The outline touched a road we drew, so it was moved up to 6 m or trimmed.'),li('#ea5a2f','Estimated',q.drawn+q.shops,`Not on any map we can use: ${num(q.shops)} bazaar shops and ${num(q.drawn)} houses, most of them in Hyderabad.`)),
+    el('label',{className:'switch'},box,'Show estimated buildings'),
+    el('p',{className:'note',textContent:`Hotels, schools, shops and Jamatkhanas with a name keep their own look. ${num(q.outline)} of them stand on a mapped outline and ${num(q.pin)} on a map pin only. Each page says which.`}),
+    el('p',{className:'note',textContent:'Heights, windows and wall colours of ordinary houses are estimates everywhere, because almost no house has its height on a map.'}));snap('mid')}
+$('tc').onclick=()=>checking?(checkOn(false),view==='check'&&back()):checkPage();
+const SURE={o:'Mapped outline',p:'Map pin, building shape estimated',l:'Confirmed by a local'};
 // ---------- names on the picture: settlements as plain map names, everything else with its small sign
 let names=true,roads=true;$('tn').onclick=()=>{names=!names;$('tn').setAttribute('aria-pressed',names);touch()};$('tr').onclick=()=>{roads=!roads;$('tr').setAttribute('aria-pressed',roads);touch()};
 const BIG=new Set(['Rakaposhi','Ultar Sar','Distaghil Sar','Batura Sar','Khunjerab Pass','Attabad Lake','Shimshal','Passu','Misgar','Zoodkhun','Passu Cones','Batura Glacier','Hispar Glacier']),glyph={};for(const k in KIND){const im=new Image();im.onload=touch;im.src='data:image/svg+xml,'+encodeURIComponent(icon(k,36).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"').replace('currentColor','#fff').replace('"1.7"','"2"'));glyph[k]=im}

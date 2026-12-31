@@ -5,7 +5,7 @@
 <meta property="og:title" content="Hunza Valley in 3D"><meta property="og:description" content="Find a place, get directions, and drive the road in 3D."><meta property="og:image" content="https://hunzavalley.vercel.app/img/cover.jpg"><meta name="theme-color" content="#14262e">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/anek.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=2fc8dfea53">
+<link rel="stylesheet" href="css/site.css?v=c318aef02c">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
 <canvas id="view" tabindex="0" aria-label="3D map of Hunza. Drag to move, right-drag to turn, scroll to zoom, or use the search to go to a place."></canvas><canvas id="names" aria-hidden="true"></canvas>
@@ -24,6 +24,7 @@
   <button id="north" title="Turn to north" aria-label="Turn to north"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3 8 12h8z" fill="#d6471f"/><path d="M12 21l4-9H8z" fill="#8a9aa1"/></svg></button>
   <button id="tilt" title="From above or 3D" aria-label="From above">2D</button>
   <span class="pair"><button id="zin" aria-label="Zoom in" title="Zoom in"></button><button id="zout" aria-label="Zoom out" title="Zoom out"></button></span>
+  <button id="tc" aria-pressed="false" aria-label="How sure is every building" title="How sure is every building"></button>
   <span class="pair"><button id="tn" aria-pressed="true" aria-label="Names" title="Names"></button><button id="tr" aria-pressed="true" aria-label="Roads" title="Roads"></button></span>
 </div>
 
@@ -38,5 +39,5 @@
 
 <div id="load"><svg viewBox="0 0 1000 260" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="lc"><rect id="lr" width="0" height="260"/></clipPath></defs><path id="l0"/><path id="l1" clip-path="url(#lc)"/></svg><div><h1>Hunza Valley</h1><p id="lt" role="status">Loading the mountains</p></div></div>
 <noscript>This 3D map needs JavaScript.</noscript>
-<script type="module" src="js/app.js?v=2fc8dfea53"></script>
+<script type="module" src="js/app.js?v=c318aef02c"></script>
 </body></html>

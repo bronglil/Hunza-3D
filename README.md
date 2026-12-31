@@ -2,7 +2,7 @@
 
 An interactive 3D map of Hunza and Nagar in Gilgit-Baltistan, Pakistan. Live at https://hunzavalley.vercel.app
 
-- **Find** 782 places: villages, forts, hotels, restaurants, Jamatkhanas, schools, hospitals, fuel, peaks, glaciers and more
+- **Find** 783 places: villages, forts, hotels, restaurants, Jamatkhanas, schools, hospitals, fuel, peaks, glaciers and more
 - **Directions** on 1,059 km of real, connected roads, with distance and estimated time
 - **Drive** the route on screen, over the bridges and through the Attabad tunnels
 - Share a place (`/#baltit-fort`) or a route (`/#from=aliabad&to=passu`)

@@ -25,8 +25,8 @@ h2{font-size:28px;line-height:1.08;font-weight:700;letter-spacing:-.01em;overflo
 h3{font-size:17px;font-weight:700;margin:22px 0 8px}
 .sub{color:var(--soft);margin-top:4px}
 .cats{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 8px;margin:14px -8px 0}
-.cats button{display:flex;align-items:center;gap:10px;min-height:46px;padding:4px 8px;border-radius:10px;text-align:left;line-height:1.15}.cats button:hover{background:var(--ice)}
-.cats small{margin-left:auto;color:var(--soft);font-size:15px;font-variant-numeric:tabular-nums}
+.cats button{display:flex;align-items:center;gap:8px;min-height:46px;padding:4px 6px;border-radius:10px;text-align:left;line-height:1.15}.cats button:hover{background:var(--ice)}
+.cats small{margin-left:auto;flex:none;color:var(--soft);font-size:15px;font-variant-numeric:tabular-nums}
 .dot{width:32px;height:32px;flex:none;border-radius:9px;display:grid;place-items:center;color:#fff;background:var(--c)}
 .pics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 10px}
 .pics button{text-align:left;line-height:1.2;font-weight:600}.pics img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:10px;margin-bottom:6px;background:var(--ice)}.pics button:hover img{box-shadow:0 0 0 3px var(--lake)}
@@ -38,6 +38,8 @@ h3{font-size:17px;font-weight:700;margin:22px 0 8px}
 .tag .dot{width:26px;height:26px;border-radius:7px}
 .acts{display:flex;gap:8px;margin:16px 0 4px}
 .main,.quiet{height:46px;padding:0 16px;border-radius:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}.main{flex:1}.quiet{background:var(--ice)}.quiet:hover{background:var(--line)}
+.legend{list-style:none;margin:14px 0;padding:0;display:grid;gap:12px}.legend li{display:grid;grid-template-columns:18px 1fr auto;gap:2px 10px;align-items:baseline}.legend i{width:16px;height:16px;border-radius:4px;background:var(--c);align-self:center}.legend b{font-weight:600}.legend small{grid-column:2/4;color:var(--soft);font-size:15px}.legend span{font-variant-numeric:tabular-nums}
+.switch{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.switch input{width:20px;height:20px;accent-color:var(--lake)}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin-top:14px}.facts dt{color:var(--soft)}.facts dd{margin:0;font-variant-numeric:tabular-nums}
 .note{margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--ice);font-size:16px}
 .story{margin-top:12px;max-width:60ch}
